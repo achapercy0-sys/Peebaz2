@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eyong's Complex</title>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #d4af37; /* Rich Gold */
+            --primary-glow: rgba(212, 175, 55, 0.6);
+            --primary-hover: #b89728;
+            --primary-light: rgba(212, 175, 55, 0.15);
+            --accent: #f3e5ab;
+            --bg-dark: #070707;
+            --bg-card: rgba(20, 20, 20, 0.85);
+            --bg-card-solid: #141414;
+            --border-color: rgba(212, 175, 55, 0.2);
+            --text-main: #fcfcfc;
+            --text-muted: #a3a3a3;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* STRICT SINGLE VIEW: PREVENT ALL PAGE SCROLLING */
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #000000 0%, #0d0b00 40%, #1a1600 100%);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER & NAVIGATION --- */
+        header {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            padding: 0.45rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            height: 52px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        /* Web Title with Glow Effect and No Icon/Image attached */
+        h1.glow-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 0 0 8px var(--primary-glow), 
+                         0 0 15px var(--primary-glow);
+            margin: 0;
+            display: inline-block;
+            background: none;
+            -webkit-background-clip: initial;
+            -webkit-text-fill-color: initial;
+        }
+
+        .brand-title p {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+        }
+
+        /* DYNAMIC HEADER CLOCK CONTAINER */
+        .header-clock-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+        }
+        .header-clock-time {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: 0.05em;
+        }
+        .header-clock-status {
+            font-size: 0.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .header-clock-status.open { color: var(--success); }
+        .header-clock-status.closed { color: var(--danger); }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .nav-btn, .micro-counter-btn {
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.3rem 0.65rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.72rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: var(--transition);
+        }
+
+        .nav-btn:hover, .micro-counter-btn:hover {
+            border-color: var(--primary);
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--primary);
+        }
+
+        .micro-badge-number {
+            background: var(--primary);
+            color: #000;
+            font-size: 0.6rem;
+            font-weight: 800;
+            padding: 0.05rem 0.35rem;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+        .micro-badge-number.bump { transform: scale(1.25); }
+
+        /* --- FULL-WIDTH TOP CATEGORY & DYNAMIC PAGES BAR --- */
+        .top-category-bar {
+            background: rgba(14, 14, 14, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.4rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            overflow-x: auto;
+            flex-shrink: 0;
+            backdrop-filter: blur(12px);
+            z-index: 90;
+            min-height: 44px;
+        }
+        .top-category-bar::-webkit-scrollbar { height: 2px; }
+        .top-category-bar::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
+
+        .tab-btn {
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.74rem;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: var(--transition);
+        }
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+            box-shadow: 0 3px 10px rgba(212, 175, 55, 0.25);
+        }
+
+        /* --- MAIN LAYOUT STYLES (DYNAMICALLY SWITCHABLE) --- */
+        main {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0.75rem 1rem;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.25fr 1fr; /* Default Split View */
+            gap: 0.75rem;
+            align-items: stretch;
+            min-height: 0; 
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .dashboard-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.75rem;
+            backdrop-filter: blur(12px);
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.4rem;
+            flex-shrink: 0;
+        }
+
+        .column-header h2 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        /* --- CATALOG GRID (SCROLLABLE & FITTED) --- */
+        .catalog-container {
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 0.15rem;
+        }
+        .catalog-container::-webkit-scrollbar { width: 3px; }
+        .catalog-container::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 0.6rem;
+        }
+
+        .item-card {
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+        .item-card:hover { border-color: rgba(212, 175, 55, 0.6); }
+
+        .item-image-wrapper {
+            position: relative;
+            height: 85px;
+            background: #000;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .item-image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+        .item-tag {
+            position: absolute;
+            top: 4px; left: 4px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0.08rem 0.35rem;
+            border-radius: 6px;
+            font-size: 0.55rem;
+            font-weight: 700;
+            color: var(--primary);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .item-body {
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: space-between;
+            gap: 0.3rem;
+        }
+
+        .item-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-desc {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            line-height: 1.2;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .item-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+        }
+
+        .item-price {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .add-to-cart-btn {
+            background: var(--primary-light);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.2rem 0.45rem;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 0.65rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: var(--transition);
+        }
+        .add-to-cart-btn:hover { background: var(--primary); color: #000; }
+
+        /* --- CART & CHECKOUT FORM EMBEDDED COLUMN --- */
+        .checkout-form-scrollable {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 0.15rem;
+            min-height: 0;
+        }
+        .checkout-form-scrollable::-webkit-scrollbar { width: 3px; }
+        .checkout-form-scrollable::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+        .cart-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            max-height: 110px;
+            overflow-y: auto;
+            padding-right: 0.15rem;
+        }
+        .cart-items-list::-webkit-scrollbar { width: 2px; }
+        .cart-items-list::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
+
+        .cart-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 10, 10, 0.7);
+            padding: 0.35rem 0.5rem;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+        }
+
+        .cart-item-info h5 { font-size: 0.7rem; font-weight: 600; color: #fff; }
+        .cart-item-info p { font-size: 0.6rem; color: var(--primary); }
+
+        .cart-item-controls { display: flex; align-items: center; gap: 0.3rem; }
+
+        .qty-btn {
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            color: white;
+            width: 16px; height: 16px;
+            border-radius: 3px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.55rem;
+        }
+        .qty-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            position: relative;
+        }
+
+        .form-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .custom-select-trigger, .form-input, input[type="file"] {
+            background: rgba(15, 15, 15, 0.9);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.6rem;
+            border-radius: 5px;
+            color: white;
+            font-size: 0.74rem;
+            outline: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .custom-select-trigger:hover, .form-input:focus, input[type="file"]:focus { border-color: var(--primary); }
+
+        .custom-dropdown-content {
+            position: absolute;
+            top: calc(100% + 2px);
+            left: 0; width: 100%;
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            z-index: 300;
+            display: none;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+        }
+        .custom-dropdown-content.show { display: block; }
+
+        .dropdown-option {
+            padding: 0.4rem 0.6rem;
+            font-size: 0.72rem;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .dropdown-option:hover { background: var(--primary-light); color: var(--primary); }
+
+        .checkout-submit-btn {
+            background: var(--primary);
+            border: none;
+            color: #000;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.76rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            transition: var(--transition);
+            flex-shrink: 0;
+            margin-top: auto;
+        }
+        .checkout-submit-btn:hover { background: var(--primary-hover); box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4); }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+        .summary-row.total {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.3rem;
+        }
+
+        /* --- ADMIN DASHBOARD OVERLAY --- */
+        .admin-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+            z-index: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+        .admin-overlay.active { opacity: 1; visibility: visible; }
+
+        .admin-container {
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 820px;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+        }
+        .admin-header {
+            padding: 0.75rem 1rem;
+            background: rgba(20,20,20,0.95);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .admin-header h2 {
+            font-size: 0.95rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .admin-close-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            width: 26px; height: 26px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: var(--transition);
+        }
+        .admin-close-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+        .admin-body {
+            padding: 1rem;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 0.35rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            flex-shrink: 0;
+            overflow-x: auto;
+        }
+        .admin-tab-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.35rem 0.7rem;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+        .admin-tab-btn.active, .admin-tab-btn:hover {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+        }
+
+        .admin-section-content {
+            display: none;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+        .admin-section-content.active { display: flex; }
+
+        .admin-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 0.6rem;
+        }
+
+        .admin-item-card {
+            background: rgba(15,15,15,0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.6rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.74rem;
+        }
+        .admin-table th, .admin-table td {
+            padding: 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .admin-table th {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.6rem;
+        }
+
+        .badge-status {
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+        .badge-status.pending { background: rgba(234, 179, 8, 0.15); color: #eab308; border: 1px solid rgba(234, 179, 8, 0.3); }
+        .badge-status.completed { background: rgba(34, 197, 94, 0.15); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.3); }
+
+        /* --- TOGGLE SWITCH UI IN ADMIN --- */
+        .toggle-switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15,15,15,0.8);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .3s;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+        .slider:before {
+            position: absolute; content: "";
+            height: 14px; width: 14px;
+            left: 2px; bottom: 2px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(16px); background-color: #000; }
+
+        /* --- MODAL DIALOGS --- */
+        .custom-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            z-index: 700;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: var(--transition);
+        }
+        .custom-modal-overlay.active { opacity: 1; visibility: visible; }
+        
+        .custom-modal {
+            background: linear-gradient(145deg, #181818 0%, #101010 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            width: 90%; max-width: 350px; padding: 1.25rem; text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.9);
+            transform: translateY(15px);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .custom-modal-overlay.active .custom-modal { transform: translateY(0); }
+
+        .modal-btn {
+            flex: 1; padding: 0.45rem; border-radius: 6px; font-weight: 600; font-size: 0.75rem; cursor: pointer;
+            transition: var(--transition);
+        }
+        .modal-btn-cancel { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); }
+        .modal-btn-cancel:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        .modal-btn-confirm { background: var(--primary); border: none; color: #000; font-weight: 700; }
+        .modal-btn-confirm:hover { background: var(--primary-hover); }
+
+        .toast-container {
+            position: fixed; bottom: 0.75rem; right: 0.75rem; z-index: 1000; display: flex; flex-direction: column; gap: 0.35rem;
+        }
+        .toast-popup {
+            background: var(--bg-card-solid); border: 1px solid var(--border-color); color: white;
+            padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.8); display: flex; align-items: center; gap: 0.4rem;
+            border-left: 4px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER NAVIGATION -->
+    <header>
+        <div class="brand">
+            <!-- Brand icon removed/clean wrapper without specific image link icon attached -->
+            <div class="brand-title">
+                <h1 class="glow-title">Eyong's Complex</h1>
+                <p>Unified Dashboard & Hub</p>
+            </div>
+        </div>
+
+        <!-- DYNAMIC HEADER CLOCK CONTAINER -->
+        <div class="header-clock-container" id="headerClockBox">
+            <div class="header-clock-time" id="headerClockTime">00:00:00 AM</div>
+            <div class="header-clock-status open" id="headerClockStatus">Open Now</div>
+        </div>
+
+        <div class="nav-actions">
+            <button class="nav-btn" onclick="openAdminPanel()"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+            <button class="micro-counter-btn" onclick="scrollToOrderConsole()">
+                <i class="fa-solid fa-receipt"></i> Orders <span class="micro-badge-number" id="microBadgeCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- FULL-WIDTH TOP SECTION/CATEGORY SWITCHER BAR -->
+    <nav class="top-category-bar" id="categoryTabsContainer"></nav>
+
+    <!-- MAIN SINGLE PAGE SPLIT CONTAINER -->
+    <main id="mainLayoutContainer">
+        <!-- COLUMN 1: CATALOGUE & MENU BROWSING -->
+        <div class="dashboard-column">
+            <div class="column-header">
+                <h2><i class="fa-solid fa-store"></i> Complex Menu & Amenities</h2>
+            </div>
+            <div class="catalog-container">
+                <div class="catalog-grid" id="catalogGrid"></div>
+            </div>
+        </div>
+
+        <!-- COLUMN 2: ACTIVE CART & CHECKOUT CONSOLE -->
+        <div class="dashboard-column" id="orderConsoleColumn">
+            <div class="column-header">
+                <h2><i class="fa-solid fa-receipt"></i> Order & Reservation Console</h2>
+            </div>
+
+            <div class="checkout-form-scrollable">
+                <div class="form-group">
+                    <label class="form-label">Selected Items</label>
+                    <div class="cart-items-list" id="cartItemsListContainer">
+                        <p style="font-size: 0.65rem; color: var(--text-muted); text-align: center; padding: 0.5rem;">Your cart is empty.</p>
+                    </div>
+                </div>
+
+                <!-- Fulfillment Mode Dropdown (Conditional for Food/Drink) -->
+                <div class="form-group" id="fulfillmentSectionGroup" style="display: none;">
+                    <label class="form-label">Fulfillment Type</label>
+                    <div class="custom-select-trigger" onclick="toggleFulfillmentPopup(event)">
+                        <span id="selectedFulfillmentText">Self-Pickup at Complex</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="custom-dropdown-content" id="fulfillmentPopupWrapper">
+                        <div class="dropdown-option" onclick="selectFulfillmentOption('PICKUP', 'Self-Pickup at Complex')">Self-Pickup at Complex</div>
+                        <div class="dropdown-option" onclick="selectFulfillmentOption('DELIVERY', 'Complex Home/Office Delivery')">Complex Home/Office Delivery</div>
+                    </div>
+                </div>
+
+                <!-- Delivery Destination Options -->
+                <div id="deliveryFieldsContainer" style="display: none;" class="form-group">
+                    <label class="form-label">Delivery Destination</label>
+                    <div class="custom-select-trigger" onclick="toggleLocationPopup(event)">
+                        <span id="selectedLocationText">Select Complex Zone...</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="custom-dropdown-content" id="locationPopupWrapper">
+                        <div class="dropdown-option" onclick="selectLocationOption('Main Lounge & Veranda')">Main Lounge & Veranda</div>
+                        <div class="dropdown-option" onclick="selectLocationOption('Poolside Cabana Area')">Poolside Cabana Area</div>
+                        <div class="dropdown-option" onclick="selectLocationOption('Lodge Suite Block')">Lodge Suite Block</div>
+                        <div class="dropdown-option" onclick="selectLocationOption('MANUAL_INPUT')">Enter Custom Address...</div>
+                    </div>
+                    <div id="manualAddressGroup" style="display: none; margin-top: 0.2rem;">
+                        <input type="text" class="form-input" id="manualLocationInput" placeholder="Enter street/room...">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem;">
+                    <div class="form-group">
+                        <label class="form-label">Your Name</label>
+                        <input type="text" class="form-input" id="customerNameInput" placeholder="Full name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-input" id="customerPhoneInput" placeholder="+237 6XXXXXXXX">
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.3rem; background: rgba(10,10,10,0.5); padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border-color);">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span id="cartSubtotalAmount">XAF 0</span>
+                    </div>
+                    <div class="summary-row" id="serviceFeeRow" style="display: none;">
+                        <span>Delivery Fee</span>
+                        <span id="cartServiceFeeAmount">XAF 0</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total Due</span>
+                        <span id="cartTotalAmount">XAF 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="checkout-submit-btn" onclick="processCheckoutOrder()">
+                <i class="fa-solid fa-circle-check"></i> Place Secure Order / Reservation
+            </button>
+        </div>
+    </main>
+
+    <!-- FULLY FUNCTIONAL ADMIN PANEL OVERLAY -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h2><i class="fa-solid fa-shield-halved"></i> Complex Management Console</h2>
+                <button class="admin-close-btn" onclick="closeAdminPanel()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="admin-body">
+                <div class="admin-tabs">
+                    <button class="admin-tab-btn active" onclick="switchAdminTab('orders', this)"><i class="fa-solid fa-clipboard-list"></i> Live Orders</button>
+                    <button class="admin-tab-btn" onclick="switchAdminTab('items', this)"><i class="fa-solid fa-utensils"></i> Catalog</button>
+                    <button class="admin-tab-btn" onclick="switchAdminTab('categories', this)"><i class="fa-solid fa-folder-tree"></i> Categories / Pages</button>
+                    <button class="admin-tab-btn" onclick="switchAdminTab('display', this)"><i class="fa-solid fa-display"></i> Screen & Layout</button>
+                    <button class="admin-tab-btn" onclick="switchAdminTab('hours', this)"><i class="fa-solid fa-clock"></i> Hours</button>
+                    <button class="admin-tab-btn" onclick="switchAdminTab('settings', this)"><i class="fa-solid fa-gear"></i> PIN Code</button>
+                </div>
+
+                <!-- ORDERS TAB -->
+                <div class="admin-section-content active" id="adminTabOrders">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="font-size: 0.8rem; color: #fff;">Incoming Customer Requests</h3>
+                        <button class="nav-btn" onclick="renderAdminOrders()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Phone & Details</th>
+                                    <th>Items</th>
+                                    <th>Total (XAF)</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminOrdersTableBody">
+                                <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1rem;">No orders registered yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CATALOG ITEMS TAB -->
+                <div class="admin-section-content" id="adminTabItems">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="font-size: 0.8rem; color: #fff;">Catalog Items Inventory</h3>
+                        <button class="nav-btn" style="background: var(--primary); color: #000; border: none;" onclick="openItemModal()"><i class="fa-solid fa-plus"></i> Add Item</button>
+                    </div>
+                    <div class="admin-card-grid" id="adminCatalogGrid"></div>
+                </div>
+
+                <!-- CATEGORIES / PAGES & DYNAMIC BUTTONS TAB -->
+                <div class="admin-section-content" id="adminTabCategories">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="font-size: 0.8rem; color: #fff;">Manage Navigation Tabs & Pages</h3>
+                        <button class="nav-btn" style="background: var(--primary); color: #000; border: none;" onclick="openCategoryModal()"><i class="fa-solid fa-plus"></i> Add New Page</button>
+                    </div>
+                    <div class="admin-card-grid" id="adminCategoryGrid"></div>
+
+                    <!-- Admin Custom Dynamic Feature Buttons Builder -->
+                    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 10px 0;">
+                    <h3 style="font-size: 0.8rem; color: #fff;">Create Custom Feature Buttons</h3>
+                    <div class="admin-item-card" style="max-width: 400px;">
+                        <div class="form-group">
+                            <label class="form-label">Button Label</label>
+                            <input type="text" id="btnLabelInput" class="form-input" placeholder="e.g., View Reports">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Target Page / Feature URL or ID</label>
+                            <input type="text" id="btnTargetInput" class="form-input" placeholder="e.g., #reports-section or URL">
+                        </div>
+                        <button class="add-to-cart-btn" style="justify-content: center; margin-top: 0.3rem;" onclick="createCustomButtonFeature()">Create Button</button>
+                    </div>
+                    <div id="dynamic-buttons-container" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;"></div>
+                </div>
+
+                <!-- SCREEN & LAYOUT CUSTOMIZER TAB -->
+                <div class="admin-section-content" id="adminTabDisplay">
+                    <h3 style="font-size: 0.8rem; color: #fff;">Screen & Header Component Toggles</h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.4rem; max-width: 400px;">
+                        <div class="toggle-switch-row">
+                            <span>Show Live Clock in Header</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleClockSwitch" checked onchange="toggleLiveClockDisplay(this)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-switch-row">
+                            <span>Show Open / Closed Hours Badge</span>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleHoursBadgeSwitch" checked onchange="toggleHoursBadgeDisplay(this)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-switch-row">
+                            <span>Screen Layout Form</span>
+                            <select id="screenLayoutSelect" class="form-input" style="width: 150px;" onchange="changeScreenLayout(this.value)">
+                                <option value="ORIGINAL">Original (Split View)</option>
+                                <option value="EQUAL">Equal Split (1fr 1fr)</option>
+                                <option value="REVERSED">Reversed Columns</option>
+                                <option value="STACKED">Stacked Columns (1 Column)</option>
+                                <option value="CATALOG_WIDE">Catalog Wide (2fr 1fr)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OPERATING HOURS TAB -->
+                <div class="admin-section-content" id="adminTabHours">
+                    <h3 style="font-size: 0.8rem; color: #fff;">Configure Business & Ordering Hours</h3>
+                    <div class="admin-item-card" style="max-width: 320px;">
+                        <div class="form-group">
+                            <label class="form-label">Opening Time</label>
+                            <input type="time" id="settingOpenTime" class="form-input" value="08:00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Closing Time</label>
+                            <input type="time" id="settingCloseTime" class="form-input" value="23:00">
+                        </div>
+                        <button class="add-to-cart-btn" style="justify-content: center; margin-top: 0.3rem;" onclick="saveOperatingHours()">Save Hours</button>
+                    </div>
+                </div>
+
+                <!-- SETTINGS & PIN TAB -->
+                <div class="admin-section-content" id="adminTabSettings">
+                    <h3 style="font-size: 0.8rem; color: #fff;">Security Settings</h3>
+                    <div class="admin-item-card" style="max-width: 320px;">
+                        <div class="form-group">
+                            <label class="form-label">Update Admin PIN</label>
+                            <input type="password" id="newAdminPinInput" class="form-input" placeholder="New PIN">
+                        </div>
+                        <button class="add-to-cart-btn" style="justify-content: center; margin-top: 0.3rem;" onclick="saveNewAdminPin()">Save PIN Code</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ITEM EDIT/ADD MODAL WITH GALLERY UPLOAD -->
+    <div class="custom-modal-overlay" id="adminItemModalOverlay">
+        <div class="custom-modal" style="max-width: 350px; text-align: left;">
+            <h3 style="font-size: 0.88rem; font-weight: 700; margin-bottom: 0.6rem; color: var(--primary);" id="itemModalTitle">Add Item</h3>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <input type="hidden" id="editItemId">
+                <div class="form-group">
+                    <label class="form-label">Item Name</label>
+                    <input type="text" id="modalItemName" class="form-input" placeholder="e.g. Grilled Chicken">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category / Page</label>
+                    <select id="modalItemCategory" class="form-input" style="background: var(--bg-card-solid);"></select>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem;">
+                    <div class="form-group">
+                        <label class="form-label">Price (XAF)</label>
+                        <input type="number" id="modalItemPrice" class="form-input" placeholder="4500">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Booking Type</label>
+                        <select id="modalItemRule" class="form-input" style="background: var(--bg-card-solid);">
+                            <option value="STANDARD">Standard Item</option>
+                            <option value="PER_PERSON">Per Person (Pool)</option>
+                            <option value="PER_DAY">Per Day (Lodge)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tag / Label</label>
+                    <input type="text" id="modalItemTag" class="form-input" placeholder="e.g. Special">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Select Image from Gallery</label>
+                    <input type="file" id="modalItemImageFile" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="modalItemDesc" class="form-input" rows="2" placeholder="Brief description..."></textarea>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.3rem;">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeItemModal()">Cancel</button>
+                    <button class="modal-btn modal-btn-confirm" onclick="saveCatalogItem()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CATEGORY EDIT/ADD MODAL -->
+    <div class="custom-modal-overlay" id="adminCategoryModalOverlay">
+        <div class="custom-modal" style="max-width: 320px; text-align: left;">
+            <h3 style="font-size: 0.88rem; font-weight: 700; margin-bottom: 0.6rem; color: var(--primary);">Add New Page / Category</h3>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <div class="form-group">
+                    <label class="form-label">Key ID (Uppercase)</label>
+                    <input type="text" id="modalCatKey" class="form-input" placeholder="e.g. SPA">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Display Name / Title</label>
+                    <input type="text" id="modalCatLabel" class="form-input" placeholder="e.g. Spa & Massage">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">FontAwesome Icon Class</label>
+                    <input type="text" id="modalCatIcon" class="form-input" placeholder="e.g. fa-spa">
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.3rem;">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeCategoryModal()">Cancel</button>
+                    <button class="modal-btn modal-btn-confirm" onclick="saveCategorySection()">Save Page</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM MODAL DIALOG -->
+    <div class="custom-modal-overlay" id="customModalOverlay">
+        <div class="custom-modal" id="customModalBox">
+            <h3 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; color: #fff;" id="customModalTitle">Confirm Action</h3>
+            <p style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.6rem; line-height: 1.3;" id="customModalMessage">Are you sure?</p>
+            <div style="display: flex; flex-direction: column; gap: 0.35rem;" id="customModalActions"></div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div class="toast-container" id="toastContainer"></div>
+    <audio id="notificationSound" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- PERSISTENCE & LOCALSTORAGE INITIALIZATION ---
+        let currentAdminPin = localStorage.getItem('eyong_admin_pin') || '674104';
+        let storeOpenTime = localStorage.getItem('eyong_open_time') || '08:00';
+        let storeCloseTime = localStorage.getItem('eyong_close_time') || '23:00';
+        let showClockSetting = localStorage.getItem('eyong_show_clock') !== null ? JSON.parse(localStorage.getItem('eyong_show_clock')) : true;
+        let showHoursBadgeSetting = localStorage.getItem('eyong_show_badge') !== null ? JSON.parse(localStorage.getItem('eyong_show_badge')) : true;
+        let savedScreenLayout = localStorage.getItem('eyong_screen_layout') || 'ORIGINAL';
+
+        let catalogItems = JSON.parse(localStorage.getItem('eyong_catalog_items')) || [
+            { id: 'item_1', name: 'Grilled Tilapia & Plantains', category: 'RESTAURANT', bookingRule: 'STANDARD', tag: 'Chef Special', price: 4500, desc: 'Freshly grilled whole tilapia served with ripe plantains.', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&q=80' },
+            { id: 'item_2', name: 'Complex Burger & Fries', category: 'RESTAURANT', bookingRule: 'STANDARD', tag: 'Fast Bite', price: 3000, desc: 'Double beef patty with melted cheese & crispy fries.', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80' },
+            { id: 'item_3', name: 'VIP Poolside Cabana', category: 'AMENITIES', bookingRule: 'PER_PERSON', tag: 'Relaxation', price: 10000, desc: 'Full-day access to private luxury pool cabana.', image: 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=400&q=80' },
+            { id: 'item_4', name: 'Executive Lodge Suite', category: 'AMENITIES', bookingRule: 'PER_DAY', tag: 'Accommodation', price: 35000, desc: 'AC suite with king bed and high-speed Wi-Fi.', image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=400&q=80' },
+            { id: 'item_5', name: 'Full Car Wash', category: 'SERVICES', bookingRule: 'FIXED', tag: 'Automotive', price: 2500, desc: 'Interior vacuuming, pressure wash, and tire shine.', image: 'https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=400&q=80' }
+        ];
+
+        let dynamicCategories = JSON.parse(localStorage.getItem('eyong_categories')) || [
+            { key: 'RESTAURANT', label: 'Restaurant & Bar', icon: 'fa-utensils' },
+            { key: 'AMENITIES', label: 'Pool & Lodge', icon: 'fa-person-swimming' },
+            { key: 'SERVICES', label: 'Car Wash', icon: 'fa-car' }
+        ];
+
+        let pendingOrders = JSON.parse(localStorage.getItem('eyong_orders')) || [];
+
+        let cart = [];
+        let selectedFulfillmentMode = 'PICKUP';
+        let modalResolveCallback = null;
+        let tempGalleryImageBase64 = '';
+
+        function saveStateToLocalStorage() {
+            localStorage.setItem('eyong_admin_pin', currentAdminPin);
+            localStorage.setItem('eyong_open_time', storeOpenTime);
+            localStorage.setItem('eyong_close_time', storeCloseTime);
+            localStorage.setItem('eyong_show_clock', JSON.stringify(showClockSetting));
+            localStorage.setItem('eyong_show_badge', JSON.stringify(showHoursBadgeSetting));
+            localStorage.setItem('eyong_screen_layout', savedScreenLayout);
+            localStorage.setItem('eyong_catalog_items', JSON.stringify(catalogItems));
+            localStorage.setItem('eyong_categories', JSON.stringify(dynamicCategories));
+            localStorage.setItem('eyong_orders', JSON.stringify(pendingOrders));
+        }
+
+        function cartContainsFoodOrDrink() {
+            return cart.some(item => {
+                const cat = dynamicCategories.find(c => c.key === item.category);
+                return cat && (cat.label.toLowerCase().includes('restaurant') || cat.label.toLowerCase().includes('bar') || item.category === 'RESTAURANT');
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyPersistedDisplaySettings();
+            renderCategoryTabs();
+            if (dynamicCategories.length > 0) {
+                filterCatalog(dynamicCategories[0].key, document.querySelector('.tab-btn'));
+            }
+            updateCartUI();
+            setInterval(updateRealTimeClock, 1000);
+            updateRealTimeClock();
+
+            // Handle gallery image upload reader event
+            const fileInput = document.getElementById('modalItemImageFile');
+            if(fileInput) {
+                fileInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            tempGalleryImageBase64 = event.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+        });
+
+        function applyPersistedDisplaySettings() {
+            document.getElementById('headerClockBox').style.display = showClockSetting ? 'flex' : 'none';
+            document.getElementById('toggleClockSwitch').checked = showClockSetting;
+
+            const badgeEl = document.getElementById('headerClockStatus');
+            badgeEl.style.display = showHoursBadgeSetting ? 'block' : 'none';
+            document.getElementById('toggleHoursBadgeSwitch').checked = showHoursBadgeSetting;
+
+            document.getElementById('screenLayoutSelect').value = savedScreenLayout;
+            changeScreenLayout(savedScreenLayout, false);
+        }
+
+        function updateRealTimeClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('headerClockTime').innerText = timeString;
+
+            const currentHours = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+            const statusEl = document.getElementById('headerClockStatus');
+            if (currentHours >= storeOpenTime && currentHours <= storeCloseTime) {
+                statusEl.innerText = 'Open Now';
+                statusEl.className = 'header-clock-status open';
+            } else {
+                statusEl.innerText = 'Closed';
+                statusEl.className = 'header-clock-status closed';
+            }
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('categoryTabsContainer');
+            let html = '';
+            dynamicCategories.forEach((cat, index) => {
+                const activeClass = index === 0 ? 'active' : '';
+                html += `<button class="tab-btn ${activeClass}" onclick="filterCatalog('${cat.key}', this)"><i class="fa-solid ${cat.icon || 'fa-folder'}"></i> ${cat.label}</button>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderCatalog(items) {
+            const grid = document.getElementById('catalogGrid');
+            grid.innerHTML = '';
+            if (items.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 1rem; font-size: 0.7rem;">No items available in this page.</div>`;
+                return;
+            }
+            items.forEach(item => {
+                let actionBtnText = '<i class="fa-solid fa-plus"></i> Add';
+                let actionClick = `addToCart('${item.id}')`;
+                if (item.bookingRule === 'PER_PERSON') {
+                    actionBtnText = '<i class="fa-solid fa-users"></i> Reserve';
+                    actionClick = `promptReservation('${item.id}', 'PER_PERSON')`;
+                } else if (item.bookingRule === 'PER_DAY') {
+                    actionBtnText = '<i class="fa-solid fa-calendar"></i> Book';
+                    actionClick = `promptReservation('${item.id}', 'PER_DAY')`;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-image-wrapper">
+                        <span class="item-tag">${item.tag}</span>
+                        <img src="${item.image}" alt="${item.name}">
+                    </div>
+                    <div class="item-body">
+                        <div>
+                            <h4 class="item-title">${item.name}</h4>
+                            <p class="item-desc">${item.desc}</p>
+                        </div>
+                        <div class="item-footer">
+                            <span class="item-price">XAF ${item.price.toLocaleString()}</span>
+                            <button class="add-to-cart-btn" onclick="${actionClick}">${actionBtnText}</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterCatalog(key, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+            renderCatalog(catalogItems.filter(i => i.category === key));
+        }
+
+        function animateMicroBadge() {
+            const badge = document.getElementById('microBadgeCount');
+            badge.classList.add('bump');
+            setTimeout(() => badge.classList.remove('bump'), 250);
+        }
+
+        function addToCart(id) {
+            const item = catalogItems.find(i => i.id === id);
+            if(!item) return;
+            const existing = cart.find(c => c.id === id && c.bookingUnitLabel === 'Qty');
+            if(existing) existing.quantity++;
+            else cart.push({ ...item, quantity: 1, bookingUnitLabel: 'Qty' });
+            updateCartUI();
+            animateMicroBadge();
+            showToast(`Added ${item.name}`);
+        }
+
+        function promptReservation(id, type) {
+            const item = catalogItems.find(i => i.id === id);
+            const isPerson = type === 'PER_PERSON';
+            openCustomModal({
+                title: isPerson ? 'Reserve Pool Access' : 'Book Lodge Suite',
+                message: `${item.name} - XAF ${item.price.toLocaleString()} per ${isPerson ? 'person' : 'day'}.`,
+                requireCountInput: true,
+                countLabel: isPerson ? 'Number of Persons:' : 'Number of Days:'
+            }).then(count => {
+                if (count && count > 0) {
+                    const unit = isPerson ? 'Person(s)' : 'Day(s)';
+                    const existing = cart.find(c => c.id === id && c.bookingUnitLabel === unit);
+                    if(existing) existing.quantity += Number(count);
+                    else cart.push({ ...item, quantity: Number(count), bookingUnitLabel: unit });
+                    updateCartUI();
+                    animateMicroBadge();
+                    showToast(`Reserved ${count} ${unit} for ${item.name}`);
+                }
+            });
+        }
+
+        function updateQuantity(id, unit, change) {
+            const idx = cart.findIndex(c => c.id === id && c.bookingUnitLabel === unit);
+            if (idx > -1) {
+                cart[idx].quantity += change;
+                if(cart[idx].quantity <= 0) cart.splice(idx, 1);
+            }
+            updateCartUI();
+            animateMicroBadge();
+        }
+
+        function updateCartUI() {
+            const totalCount = cart.reduce((s, i) => s + i.quantity, 0);
+            document.getElementById('microBadgeCount').innerText = totalCount;
+            
+            const list = document.getElementById('cartItemsListContainer');
+            if (cart.length === 0) {
+                list.innerHTML = `<p style="font-size: 0.65rem; color: var(--text-muted); text-align: center; padding: 0.5rem;">Your cart is empty.</p>`;
+            } else {
+                list.innerHTML = '';
+                cart.forEach(item => {
+                    list.innerHTML += `
+                        <div class="cart-item-row">
+                            <div class="cart-item-info">
+                                <h5>${item.name}</h5>
+                                <p>${item.quantity} ${item.bookingUnitLabel} — XAF ${(item.price * item.quantity).toLocaleString()}</p>
+                            </div>
+                            <div class="cart-item-controls">
+                                <button class="qty-btn" onclick="updateQuantity('${item.id}', '${item.bookingUnitLabel}', -1)"><i class="fa-solid fa-minus"></i></button>
+                                <span style="font-size: 0.65rem; font-weight: 700;">${item.quantity}</span>
+                                <button class="qty-btn" onclick="updateQuantity('${item.id}', '${item.bookingUnitLabel}', 1)"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            const hasFood = cartContainsFoodOrDrink();
+            const fulfillmentGroup = document.getElementById('fulfillmentSectionGroup');
+            const deliveryFields = document.getElementById('deliveryFieldsContainer');
+            const serviceFeeRow = document.getElementById('serviceFeeRow');
+
+            if(hasFood) {
+                fulfillmentGroup.style.display = 'flex';
+                if(selectedFulfillmentMode === 'DELIVERY') {
+                    deliveryFields.style.display = 'flex';
+                    serviceFeeRow.style.display = 'flex';
+                } else {
+                    deliveryFields.style.display = 'none';
+                    serviceFeeRow.style.display = 'none';
+                }
+            } else {
+                fulfillmentGroup.style.display = 'none';
+                deliveryFields.style.display = 'none';
+                serviceFeeRow.style.display = 'none';
+            }
+
+            const subtotal = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+            const fee = (hasFood && selectedFulfillmentMode === 'DELIVERY') ? 1000 : 0;
+            document.getElementById('cartSubtotalAmount').innerText = `XAF ${subtotal.toLocaleString()}`;
+            document.getElementById('cartServiceFeeAmount').innerText = `XAF ${fee.toLocaleString()}`;
+            document.getElementById('cartTotalAmount').innerText = `XAF ${(subtotal + fee).toLocaleString()}`;
+        }
+
+        function scrollToOrderConsole() {
+            const consoleCol = document.getElementById('orderConsoleColumn');
+            consoleCol.style.boxShadow = '0 0 20px rgba(212, 175, 55, 0.4)';
+            setTimeout(() => consoleCol.style.boxShadow = 'none', 1000);
+        }
+
+        function processCheckoutOrder() {
+            if(cart.length === 0) { showToast('Cart is empty.'); return; }
+            const name = document.getElementById('customerNameInput').value.trim();
+            const phone = document.getElementById('customerPhoneInput').value.trim();
+            if(!name || !phone) { showToast('Provide name and phone number.'); return; }
+            
+            const subtotal = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+            const fee = (cartContainsFoodOrDrink() && selectedFulfillmentMode === 'DELIVERY') ? 1000 : 0;
+            const total = subtotal + fee;
+
+            const newOrder = {
+                id: 'ORD_' + Date.now(),
+                customerName: name,
+                customerPhone: phone,
+                itemsSummary: cart.map(i => `${i.quantity}x ${i.name}`).join(', '),
+                totalAmount: total,
+                status: 'Pending',
+                fulfillment: selectedFulfillmentMode === 'DELIVERY' ? 'Delivery' : 'Pickup',
+                timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+
+            pendingOrders.unshift(newOrder);
+            saveStateToLocalStorage();
+            showToast('Order placed successfully! Awaiting approval.');
+            cart = [];
+            updateCartUI();
+            document.getElementById('customerNameInput').value = '';
+            document.getElementById('customerPhoneInput').value = '';
+        }
+
+        /* --- ADMIN PANEL FUNCTIONS --- */
+        function openAdminPanel() {
+            openCustomModal({ 
+                title: 'Admin Verification', 
+                message: 'Enter admin PIN:', 
+                requireInput: true,
+                showForgotPin: true
+            }).then(pin => {
+                if(pin === currentAdminPin) {
+                    showToast('Admin access verified.');
+                    document.getElementById('adminOverlay').classList.add('active');
+                    renderAdminOrders();
+                    renderAdminCatalog();
+                    renderAdminCategories();
+                    document.getElementById('settingOpenTime').value = storeOpenTime;
+                    document.getElementById('settingCloseTime').value = storeCloseTime;
+                } else if(pin !== null && pin !== undefined) {
+                    showToast('Invalid PIN.');
+                }
+            });
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminOverlay').classList.remove('active');
+        }
+
+        function switchAdminTab(tabKey, btn) {
+            document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.admin-section-content').forEach(c => c.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+            document.getElementById('adminTab' + tabKey.charAt(0).toUpperCase() + tabKey.slice(1)).classList.add('active');
+        }
+
+        /* Feature: Toggle Live Clock */
+        function toggleLiveClockDisplay(checkbox) {
+            showClockSetting = checkbox.checked;
+            document.getElementById('headerClockBox').style.display = showClockSetting ? 'flex' : 'none';
+            saveStateToLocalStorage();
+            showToast(showClockSetting ? 'Live clock enabled' : 'Live clock removed from screen');
+        }
+
+        /* Feature: Toggle Open Hours Badge */
+        function toggleHoursBadgeDisplay(checkbox) {
+            showHoursBadgeSetting = checkbox.checked;
+            document.getElementById('headerClockStatus').style.display = showHoursBadgeSetting ? 'block' : 'none';
+            saveStateToLocalStorage();
+            showToast(showHoursBadgeSetting ? 'Hours status badge shown' : 'Hours status badge hidden');
+        }
+
+        /* Feature: Change View Layout to Any Custom Form */
+        function changeScreenLayout(mode, notify = true) {
+            savedScreenLayout = mode;
+            const mainEl = document.getElementById('mainLayoutContainer');
+            if(mode === 'ORIGINAL') {
+                mainEl.style.gridTemplateColumns = '1.25fr 1fr';
+                if(notify) showToast('Layout set to Original (Split View)');
+            } else if(mode === 'EQUAL') {
+                mainEl.style.gridTemplateColumns = '1fr 1fr';
+                if(notify) showToast('Layout set to Equal Split');
+            } else if(mode === 'REVERSED') {
+                mainEl.style.gridTemplateColumns = '1fr 1.25fr';
+                if(notify) showToast('Layout set to Reversed Columns');
+            } else if(mode === 'STACKED') {
+                mainEl.style.gridTemplateColumns = '1fr';
+                if(notify) showToast('Layout set to Stacked Columns');
+            } else if(mode === 'CATALOG_WIDE') {
+                mainEl.style.gridTemplateColumns = '2fr 1fr';
+                if(notify) showToast('Layout set to Catalog Wide');
+            }
+            saveStateToLocalStorage();
+        }
+
+        /* Feature: Create Custom Dynamic Buttons */
+        function createCustomButtonFeature() {
+            const label = document.getElementById('btnLabelInput').value.trim();
+            const target = document.getElementById('btnTargetInput').value.trim();
+            if(!label || !target) {
+                showToast('Please provide a button label and target.');
+                return;
+            }
+            const container = document.getElementById('dynamic-buttons-container');
+            const btn = document.createElement('button');
+            btn.className = 'add-to-cart-btn';
+            btn.innerHTML = `<i class="fa-solid fa-arrow-up-right-from-square"></i> ${label}`;
+            btn.onclick = function() {
+                if(target.startsWith('#')) {
+                    const el = document.querySelector(target);
+                    if(el) el.scrollIntoView({ behavior: 'smooth' });
+                    else showToast(`Navigating to target: ${target}`);
+                } else {
+                    window.location.href = target;
+                }
+            };
+            container.appendChild(btn);
+            document.getElementById('btnLabelInput').value = '';
+            document.getElementById('btnTargetInput').value = '';
+            showToast('Custom feature button created.');
+        }
+
+        function renderAdminOrders() {
+            const tbody = document.getElementById('adminOrdersTableBody');
+            if(pendingOrders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1rem;">No orders registered yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = '';
+            pendingOrders.forEach((order, index) => {
+                const statusBadge = order.status === 'Completed' ? '<span class="badge-status completed">Completed</span>' : '<span class="badge-status pending">Pending</span>';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${order.customerName}</strong><br><span style="font-size:0.55rem; color:var(--text-muted);">${order.timestamp}</span></td>
+                        <td>${order.customerPhone}<br><span style="font-size:0.55rem; color:var(--primary);">${order.fulfillment}</span></td>
+                        <td style="max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${order.itemsSummary}</td>
+                        <td><strong>XAF ${order.totalAmount.toLocaleString()}</strong></td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            ${order.status === 'Pending' ? `<button class="add-to-cart-btn" style="padding:0.15rem 0.35rem; font-size:0.6rem;" onclick="completeOrder(${index})"><i class="fa-solid fa-check"></i> Done</button>` : '<span style="font-size:0.65rem; color:var(--text-muted);">Completed</span>'}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function completeOrder(index) {
+            pendingOrders[index].status = 'Completed';
+            saveStateToLocalStorage();
+            renderAdminOrders();
+            showToast('Order marked as completed.');
+        }
+
+        function renderAdminCatalog() {
+            const grid = document.getElementById('adminCatalogGrid');
+            grid.innerHTML = '';
+            catalogItems.forEach(item => {
+                grid.innerHTML += `
+                    <div class="admin-item-card">
+                        <div style="display:flex; justify-content:space-between; align-items:start;">
+                            <h4 style="font-size:0.75rem; color:#fff;">${item.name}</h4>
+                            <span style="font-size:0.7rem; font-weight:700; color:var(--primary);">XAF ${item.price.toLocaleString()}</span>
+                        </div>
+                        <p style="font-size:0.6rem; color:var(--text-muted);">${item.category} | ${item.bookingRule}</p>
+                        <div style="display:flex; gap:0.3rem; margin-top:auto;">
+                            <button class="add-to-cart-btn" style="flex:1; justify-content:center;" onclick="openItemModal('${item.id}')"><i class="fa-solid fa-pen"></i> Edit</button>
+                            <button class="add-to-cart-btn" style="flex:1; justify-content:center; border-color:var(--danger); color:var(--danger); background:rgba(239,68,68,0.1);" onclick="deleteCatalogItem('${item.id}')"><i class="fa-solid fa-trash"></i> Del</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderAdminCategories() {
+            const grid = document.getElementById('adminCategoryGrid');
+            grid.innerHTML = '';
+            dynamicCategories.forEach((cat, idx) => {
+                grid.innerHTML += `
+                    <div class="admin-item-card">
+                        <div style="display:flex; align-items:center; justify-content:space-between;">
+                            <div style="display:flex; align-items:center; gap:0.4rem;">
+                                <i class="fa-solid ${cat.icon}" style="color:var(--primary); font-size:0.85rem;"></i>
+                                <div>
+                                    <h4 style="font-size:0.75rem; color:#fff;">${cat.label}</h4>
+                                    <span style="font-size:0.6rem; color:var(--text-muted);">Key: ${cat.key}</span>
+                                </div>
+                            </div>
+                            ${dynamicCategories.length > 1 ? `<button class="add-to-cart-btn" style="padding:0.15rem 0.3rem; border-color:var(--danger); color:var(--danger);" onclick="deleteCategorySection('${cat.key}')"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openItemModal(itemId = null) {
+            const selectCat = document.getElementById('modalItemCategory');
+            selectCat.innerHTML = '';
+            dynamicCategories.forEach(cat => {
+                selectCat.innerHTML += `<option value="${cat.key}">${cat.label}</option>`;
+            });
+
+            tempGalleryImageBase64 = '';
+            document.getElementById('modalItemImageFile').value = '';
+
+            if(itemId) {
+                const item = catalogItems.find(i => i.id === itemId);
+                document.getElementById('itemModalTitle').innerText = 'Edit Catalog Item';
+                document.getElementById('editItemId').value = item.id;
+                document.getElementById('modalItemName').value = item.name;
+                document.getElementById('modalItemCategory').value = item.category;
+                document.getElementById('modalItemPrice').value = item.price;
+                document.getElementById('modalItemRule').value = item.bookingRule;
+                document.getElementById('modalItemTag').value = item.tag;
+                document.getElementById('modalItemDesc').value = item.desc;
+                tempGalleryImageBase64 = item.image; // Keep existing if not changed
+            } else {
+                document.getElementById('itemModalTitle').innerText = 'Add Catalog Item';
+                document.getElementById('editItemId').value = '';
+                document.getElementById('modalItemName').value = '';
+                document.getElementById('modalItemPrice').value = '';
+                document.getElementById('modalItemTag').value = '';
+                document.getElementById('modalItemDesc').value = '';
+            }
+            document.getElementById('adminItemModalOverlay').classList.add('active');
+        }
+
+        function closeItemModal() {
+            document.getElementById('adminItemModalOverlay').classList.remove('active');
+        }
+
+        function saveCatalogItem() {
+            const id = document.getElementById('editItemId').value;
+            const name = document.getElementById('modalItemName').value.trim();
+            const category = document.getElementById('modalItemCategory').value;
+            const price = Number(document.getElementById('modalItemPrice').value);
+            const bookingRule = document.getElementById('modalItemRule').value;
+            const tag = document.getElementById('modalItemTag').value.trim() || 'General';
+            const desc = document.getElementById('modalItemDesc').value.trim();
+            const image = tempGalleryImageBase64 || 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&q=80';
+
+            if(!name || !price) { showToast('Provide item name and price.'); return; }
+
+            if(id) {
+                const item = catalogItems.find(i => i.id === id);
+                if(item) { item.name = name; item.category = category; item.price = price; item.bookingRule = bookingRule; item.tag = tag; item.image = image; item.desc = desc; }
+                showToast('Item updated.');
+            } else {
+                catalogItems.push({ id: 'item_' + Date.now(), name, category, price, bookingRule, tag, image, desc });
+                showToast('New item added with gallery image.');
+            }
+
+            saveStateToLocalStorage();
+            closeItemModal();
+            renderAdminCatalog();
+            renderCategoryTabs();
+            filterCatalog(dynamicCategories[0].key, document.querySelector('.tab-btn'));
+        }
+
+        function deleteCatalogItem(id) {
+            catalogItems = catalogItems.filter(i => i.id !== id);
+            saveStateToLocalStorage();
+            renderAdminCatalog();
+            renderCategoryTabs();
+            filterCatalog(dynamicCategories[0].key, document.querySelector('.tab-btn'));
+            showToast('Item deleted.');
+        }
+
+        function openCategoryModal() {
+            document.getElementById('modalCatKey').value = '';
+            document.getElementById('modalCatLabel').value = '';
+            document.getElementById('modalCatIcon').value = '';
+            document.getElementById('adminCategoryModalOverlay').classList.add('active');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('adminCategoryModalOverlay').classList.remove('active');
+        }
+
+        function saveCategorySection() {
+            const key = document.getElementById('modalCatKey').value.trim().toUpperCase();
+            const label = document.getElementById('modalCatLabel').value.trim();
+            const icon = document.getElementById('modalCatIcon').value.trim() || 'fa-folder';
+
+            if(!key || !label) { showToast('Provide key identifier and label.'); return; }
+            if(dynamicCategories.some(c => c.key === key)) { showToast('Page key already exists.'); return; }
+
+            dynamicCategories.push({ key, label, icon });
+            saveStateToLocalStorage();
+            closeCategoryModal();
+            renderAdminCategories();
+            renderCategoryTabs();
+            showToast('New page / category added successfully.');
+        }
+
+        function deleteCategorySection(key) {
+            if(dynamicCategories.length <= 1) { showToast('Cannot delete last page.'); return; }
+            dynamicCategories = dynamicCategories.filter(c => c.key !== key);
+            saveStateToLocalStorage();
+            renderAdminCategories();
+            renderCategoryTabs();
+            filterCatalog(dynamicCategories[0].key, document.querySelector('.tab-btn'));
+            showToast('Page removed.');
+        }
+
+        function saveOperatingHours() {
+            storeOpenTime = document.getElementById('settingOpenTime').value || '08:00';
+            storeCloseTime = document.getElementById('settingCloseTime').value || '23:00';
+            saveStateToLocalStorage();
+            showToast('Operating hours updated successfully.');
+        }
+
+        function saveNewAdminPin() {
+            const newPin = document.getElementById('newAdminPinInput').value.trim();
+            if(newPin.length < 4) { showToast('PIN must be at least 4 digits.'); return; }
+            currentAdminPin = newPin;
+            saveStateToLocalStorage();
+            document.getElementById('newAdminPinInput').value = '';
+            showToast('Admin PIN updated successfully.');
+        }
+
+        function triggerForgotPin() {
+            closeCustomDialog(null);
+            openCustomModal({
+                title: 'Password Recovery',
+                message: 'To reset your admin PIN, enter administrator name:',
+                requireNameInput: true
+            }).then(nameInput => {
+                if(nameInput && nameInput.trim().toLowerCase() === 'edwin') {
+                    openCustomModal({
+                        title: 'Set New PIN',
+                        message: 'Enter your new 6-digit admin PIN:',
+                        requireInput: true
+                    }).then(newPin => {
+                        if(newPin && newPin.length >= 4) {
+                            currentAdminPin = newPin;
+                            saveStateToLocalStorage();
+                            showToast('Admin PIN successfully reset!');
+                        } else if(newPin) {
+                            showToast('PIN is too short.');
+                        }
+                    });
+                } else if(nameInput !== null) {
+                    showToast('Incorrect name. Recovery aborted.');
+                }
+            });
+        }
+
+        function openCustomModal(options) {
+            return new Promise((resolve) => {
+                modalResolveCallback = resolve;
+                document.getElementById('customModalTitle').innerText = options.title || 'Notice';
+                document.getElementById('customModalMessage').innerText = options.message || '';
+                const actions = document.getElementById('customModalActions');
+
+                let htmlContent = '';
+                if(options.requireInput) {
+                    htmlContent += `<input type="password" id="modalPin" class="form-input" placeholder="PIN code..." style="text-align:center; width:100%; margin-bottom:0.5rem;">`;
+                } else if(options.requireNameInput) {
+                    htmlContent += `<input type="text" id="modalRecoveryName" class="form-input" placeholder="Enter name..." style="text-align:center; width:100%; margin-bottom:0.5rem;">`;
+                } else if(options.requireCountInput) {
+                    htmlContent += `
+                        <label style="font-size:0.65rem; color:var(--text-muted); margin-bottom:0.25rem; display:block;">${options.countLabel}</label>
+                        <input type="number" id="modalCount" class="form-input" value="1" min="1" style="text-align:center; width:100%; margin-bottom:0.5rem;">
+                    `;
+                }
+
+                htmlContent += `<div style="display: flex; gap: 0.5rem; width: 100%;">`;
+                if(options.requireInput || options.requireCountInput || options.requireNameInput) {
+                    htmlContent += `<button class="modal-btn modal-btn-cancel" onclick="closeCustomDialog(null)">Cancel</button>`;
+                    let valExpr = "true";
+                    if(options.requireInput) valExpr = "document.getElementById('modalPin').value";
+                    else if(options.requireNameInput) valExpr = "document.getElementById('modalRecoveryName').value";
+                    else if(options.requireCountInput) valExpr = "document.getElementById('modalCount').value";
+                    htmlContent += `<button class="modal-btn modal-btn-confirm" onclick="closeCustomDialog(${valExpr})">Confirm</button>`;
+                } else {
+                    htmlContent += `<button class="modal-btn modal-btn-confirm" onclick="closeCustomDialog(true)" style="width:100%;">Okay</button>`;
+                }
+                htmlContent += `</div>`;
+
+                if(options.showForgotPin) {
+                    htmlContent += `<div style="margin-top: 0.5rem; text-align: center;"><a href="javascript:void(0);" onclick="triggerForgotPin()" style="font-size: 0.65rem; color: var(--primary); text-decoration: underline; font-weight: 600;">Forgot PIN?</a></div>`;
+                }
+
+                actions.innerHTML = htmlContent;
+                document.getElementById('customModalOverlay').classList.add('active');
+            });
+        }
+
+        function closeCustomDialog(val) {
+            document.getElementById('customModalOverlay').classList.remove('active');
+            if(modalResolveCallback) { modalResolveCallback(val); modalResolveCallback = null; }
+        }
+
+        function toggleFulfillmentPopup(e) { e.stopPropagation(); document.getElementById('fulfillmentPopupWrapper').classList.toggle('show'); }
+        function selectFulfillmentOption(mode, label) {
+            selectedFulfillmentMode = mode;
+            document.getElementById('selectedFulfillmentText').innerText = label;
+            document.getElementById('fulfillmentPopupWrapper').classList.remove('show');
+            updateCartUI();
+        }
+
+        function toggleLocationPopup(e) { e.stopPropagation(); document.getElementById('locationPopupWrapper').classList.toggle('show'); }
+        function selectLocationOption(loc) {
+            const manual = document.getElementById('manualAddressGroup');
+            if(loc === 'MANUAL_INPUT') {
+                document.getElementById('selectedLocationText').innerText = 'Custom Address...';
+                manual.style.display = 'flex';
+            } else {
+                document.getElementById('selectedLocationText').innerText = loc;
+                manual.style.display = 'none';
+            }
+            document.getElementById('locationPopupWrapper').classList.remove('show');
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast-popup';
+            toast.innerHTML = `<i class="fa-solid fa-circle-info" style="color:var(--primary);"></i> ${msg}`;
+            container.appendChild(toast);
+            try { document.getElementById('notificationSound').play().catch(e => {}); } catch(e) {}
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+    </script>
+
+<script>
+    const PEEBAZ_CONFIG = { endpoint: 'http://localhost:3000/api/v1/data', apiKey: 'peebaz_live_DEMO_KEY' };
+
+    async function peebazFetchLiveOrders() {
+        try {
+            const res = await fetch(PEEBAZ_CONFIG.endpoint, {
+                method: 'GET',
+                headers: { 'x-api-key': PEEBAZ_CONFIG.apiKey }
+            });
+            return await res.json();
+        } catch (err) {
+            console.error("Failed to sync live orders.");
+            return { success: false, orders: [] };
+        }
+    }
+</script>
+</body>
+</html>
+Split code into two separate codes the admin site and customer site the add this api and script so the can communicate;peebaz_live_d8xcr4ych9msbu7h8c,<script>
+  async function fetchExternalData() {
+    const response = await fetch('http://localhost:3000/api/v1/data', {
+      method: 'GET',
+      headers: { 'x-api-key': 'peebaz_live_d8xcr4ych9msbu7h8c' }
+    });
+    const result = await response.json();
+    console.log("Data from Web 1:", result);
+  }
+  fetchExternalData();
+</script>.

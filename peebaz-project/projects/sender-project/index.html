@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peebaz - Universal Developer Console</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #111827;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #1f2937;
+            --input-bg: #1f2937;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 0;
+            color: var(--accent-color);
+        }
+
+        .admin-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--card-bg);
+            transition: all 0.2s;
+        }
+
+        .admin-link:hover {
+            color: var(--text-main);
+            border-color: var(--accent-color);
+        }
+
+        /* Injector Layout Styles */
+        .injector-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .injector-container h2 {
+            margin-top: 0;
+            font-size: 20px;
+            color: var(--text-main);
+            margin-bottom: 20px;
+        }
+
+        /* API Control Box */
+        .api-control-box {
+            background-color: #0d1322;
+            border: 1px solid var(--border-color);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .api-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            width: fit-content;
+            transition: background 0.2s;
+        }
+
+        .api-btn:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+        }
+
+        .api-btn:disabled {
+            background-color: #374151;
+            cursor: not-allowed;
+            color: var(--text-muted);
+        }
+
+        #apiKeyDisplay {
+            font-family: monospace;
+            color: var(--accent-color);
+            font-size: 14px;
+        }
+
+        #cooldownTimer {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Grid for Sender & Receiver */
+        .injector-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .injector-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: #0d1322;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel h3 {
+            margin-top: 0;
+            font-size: 15px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-family: 'Courier New', Courier, monospace;
+            padding: 10px;
+            box-sizing: border-box;
+            resize: vertical;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .inject-btn {
+            background-color: #1f2937;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .inject-btn:hover {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        /* Output Panel */
+        .output-panel {
+            background-color: #0d1322;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .output-panel h3 {
+            margin-top: 0;
+            font-size: 15px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .output-panel textarea {
+            height: 140px;
+            background-color: #070a10;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Peebaz Console</h1>
+            <a href="/admin" class="admin-link" target="_blank">Admin Tracker</a>
+        </header>
+
+        <!-- Automated Injector Section -->
+        <div class="injector-container">
+            <h2>Peebaz Automated Injector</h2>
+            
+            <!-- API Generation Section with 30-Min Cooldown -->
+            <div class="api-control-box">
+                <button id="generateApiBtn" class="api-btn" onclick="generatePeebazApi()">Generate Peebaz API Key</button>
+                <div id="apiKeyDisplay">No active API key generated yet.</div>
+                <div id="cooldownTimer">Ready to generate.</div>
+            </div>
+
+            <div class="injector-grid">
+                <!-- Sender Panel -->
+                <div class="panel">
+                    <h3>Sender HTML Code</h3>
+                    <textarea id="senderHtmlInput" placeholder="Paste your base Sender HTML code here..."></textarea>
+                    <button class="inject-btn" onclick="processInjection('sender')">Update & Inject Sender (POST)</button>
+                </div>
+
+                <!-- Receiver Panel -->
+                <div class="panel">
+                    <h3>Receiver HTML Code</h3>
+                    <textarea id="receiverHtmlInput" placeholder="Paste your base Receiver HTML code here..."></textarea>
+                    <button class="inject-btn" onclick="processInjection('receiver')">Update & Inject Receiver (GET)</button>
+                </div>
+            </div>
+
+            <!-- Live Preview / Result Box -->
+            <div class="output-panel">
+                <h3>Processed Output Code</h3>
+                <textarea id="finalOutputCode" readonly placeholder="Injected code output will appear here..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cooldown Duration in milliseconds (30 minutes)
+        const COOLDOWN_DURATION = 30 * 60 * 1000; 
+
+        // Check cooldown state on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            checkApiCooldown();
+        });
+
+        function generatePeebazApi() {
+            const now = new Date().getTime();
+            const lastGenerated = localStorage.getItem('peebaz_last_api_gen');
+
+            if (lastGenerated && (now - lastGenerated < COOLDOWN_DURATION)) {
+                alert('API generation is restricted. Please wait for the cooldown timer to expire.');
+                return;
+            }
+
+            // Generate unique Peebaz API token
+            const newApiKey = 'pb_live_' + Math.random().toString(36).substring(2) + Date.now().toString(36);
+            
+            // Save timestamp and key
+            localStorage.setItem('peebaz_last_api_gen', now);
+            localStorage.setItem('peebaz_active_api', newApiKey);
+
+            document.getElementById('apiKeyDisplay').textContent = `Active API: ${newApiKey}`;
+            startCooldownTimer();
+        }
+
+        function checkApiCooldown() {
+            const now = new Date().getTime();
+            const lastGenerated = localStorage.getItem('peebaz_last_api_gen');
+            const activeKey = localStorage.getItem('peebaz_active_api');
+
+            if (activeKey) {
+                document.getElementById('apiKeyDisplay').textContent = `Active API: ${activeKey}`;
+            }
+
+            if (lastGenerated) {
+                const elapsed = now - lastGenerated;
+                if (elapsed < COOLDOWN_DURATION) {
+                    startCooldownTimer();
+                } else {
+                    document.getElementById('generateApiBtn').disabled = false;
+                    document.getElementById('cooldownTimer').textContent = 'API Generation available.';
+                }
+            }
+        }
+
+        function startCooldownTimer() {
+            const btn = document.getElementById('generateApiBtn');
+            btn.disabled = true;
+
+            const timerInterval = setInterval(() => {
+                const now = new Date().getTime();
+                const lastGenerated = parseInt(localStorage.getItem('peebaz_last_api_gen'), 10);
+                const timeLeft = COOLDOWN_DURATION - (now - lastGenerated);
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    btn.disabled = false;
+                    document.getElementById('cooldownTimer').textContent = 'API Generation available.';
+                    localStorage.removeItem('peebaz_last_api_gen');
+                } else {
+                    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                    document.getElementById('cooldownTimer').textContent = `Next API generation available in: ${minutes}m ${seconds}s`;
+                }
+            }, 1000);
+        }
+
+        // Core Injection Handler for Sender and Receiver
+        function processInjection(mode) {
+            const apiKey = localStorage.getItem('peebaz_active_api') || 'DEMO_API_KEY';
+            let rawHtml = '';
+            let scriptPayload = '';
+
+            if (mode === 'sender') {
+                rawHtml = document.getElementById('senderHtmlInput').value;
+                
+                // POST script injected into Sender mode
+                scriptPayload = `
+    <!-- Peebaz Auto-Injected POST Script -->
+    <script>
+        function peebazPostData(payloadData) {
+            fetch('/api/peebaz/sync', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ${apiKey}'
+                },
+                body: JSON.stringify(payloadData)
+            })
+            .then(res => res.json())
+            .then(data => console.log('[Peebaz Sender]: Synced', data))
+            .catch(err => console.error('[Peebaz Sender Error]:', err));
+        }
+    <\/script>`;
+            } else if (mode === 'receiver') {
+                rawHtml = document.getElementById('receiverHtmlInput').value;
+                
+                // GET script generated and injected into Receiver mode
+                scriptPayload = `
+    <!-- Peebaz Auto-Injected GET Script -->
+    <script>
+        async function peebazGetData() {
+            try {
+                const response = await fetch('/api/peebaz/sync?apiKey=${apiKey}');
+                const result = await response.json();
+                console.log('[Peebaz Receiver]: Data pulled', result);
+                return result;
+            } catch (err) {
+                console.error('[Peebaz Receiver Error]:', err);
+            }
+        }
+        // Auto-poll sync every 5 seconds
+        setInterval(peebazGetData, 5000);
+    <\/script>`;
+            }
+
+            if (!rawHtml.trim()) {
+                alert(`Please enter base HTML code for the ${mode} first.`);
+                return;
+            }
+
+            // Automatically find where to inject the script (before closing 
+<script>
+    const PEEBAZ_CONFIG = { endpoint: 'http://localhost:3000/api/v1/data', apiKey: 'peebaz_gwcpxj5e_1785855358649' };
+
+    async function peebazSendOrder(orderData) {
+        try {
+            const res = await fetch(PEEBAZ_CONFIG.endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-api-key': PEEBAZ_CONFIG.apiKey },
+                body: JSON.stringify(orderData)
+            });
+            return await res.json();
+        } catch (err) {
+            let queue = JSON.parse(localStorage.getItem('peebaz_offline_queue') || '[]');
+            queue.push(orderData);
+            localStorage.setItem('peebaz_offline_queue', JSON.stringify(queue));
+            return { innerSuccess: false, queued: true };
+        }
+    }
+
+    window.addEventListener('online', async () => {
+        let queue = JSON.parse(localStorage.getItem('peebaz_offline_queue') || '[]');
+        if (queue.length > 0) {
+            for (let order of queue) { await peebazSendOrder(order); }
+            localStorage.removeItem('peebaz_offline_queue');
+        }
+    });
+</script>
+</body> or at the end)
+            let updatedHtml = '';
+            if (rawHtml.includes('</body>')) {
+                updatedHtml = rawHtml.replace('</body>', scriptPayload + '\n</body>');
+            } else {
+                updatedHtml = rawHtml + '\n' + scriptPayload;
+            }
+
+            // Display result in output console
+            document.getElementById('finalOutputCode').value = updatedHtml;
+        }
+    </script>
+</body>
+</html>

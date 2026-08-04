@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eyong's Complex - Admin Portal</title>
+<!-- Google Fonts & FontAwesome Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+--primary: #d4af37;
+--primary-glow: rgba(212, 175, 55, 0.6);
+--primary-hover: #b89728;
+--primary-light: rgba(212, 175, 55, 0.15);
+--bg-card: rgba(20, 20, 20, 0.85);
+--bg-card-solid: #141414;
+--border-color: rgba(212, 175, 55, 0.2);
+--text-main: #fcfcfc;
+--text-muted: #a3a3a3;
+--danger: #ef4444;
+--success: #22c55e;
+--transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+html, body {
+width: 100vw; height: 100vh; overflow: hidden; position: fixed; top: 0; left: 0;
+background: linear-gradient(135deg, #000000 0%, #0d0b00 40%, #1a1600 100%);
+color: var(--text-main); display: flex; flex-direction: column;
+}
+
+header {
+background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(16px);
+border-bottom: 1px solid var(--border-color); flex-shrink: 0;
+padding: 0.45rem 1.25rem; display: flex; justify-content: space-between; align-items: center; z-index: 100; height: 52px;
+}
+
+.brand { display: flex; align-items: center; gap: 0.5rem; }
+h1.glow-title {
+font-size: 0.95rem; font-weight: 800; color: #ffffff;
+text-shadow: 0 0 8px var(--primary-glow), 0 0 15px var(--primary-glow); margin: 0;
+}
+.brand-title p { font-size: 0.55rem; color: var(--text-muted); }
+
+.nav-actions { display: flex; align-items: center; gap: 0.4rem; }
+.nav-btn {
+background: var(--bg-card-solid); border: 1px solid var(--border-color); color: var(--text-main);
+padding: 0.3rem 0.65rem; border-radius: 6px; font-weight: 600; font-size: 0.72rem; cursor: pointer;
+display: flex; align-items: center; gap: 0.35rem; transition: var(--transition); text-decoration: none;
+}
+.nav-btn:hover { border-color: var(--primary); background: rgba(212, 175, 55, 0.15); color: var(--primary); }
+
+main { max-width: 1400px; width: 100%; margin: 0 auto; padding: 1rem; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+.admin-container {
+background: var(--bg-card-solid); border: 1px solid var(--border-color); border-radius: 12px;
+flex: 1; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+}
+.admin-header {
+padding: 0.75rem 1rem; background: rgba(20,20,20,0.95); border-bottom: 1px solid var(--border-color);
+display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+}
+.admin-header h2 { font-size: 0.95rem; color: var(--primary); display: flex; align-items: center; gap: 0.4rem; }
+
+.admin-body { padding: 1rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 0.75rem; }
+
+.admin-tabs { display: flex; gap: 0.35rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; flex-shrink: 0; overflow-x: auto; }
+.admin-tab-btn {
+background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); color: var(--text-muted);
+padding: 0.35rem 0.7rem; border-radius: 5px; font-size: 0.7rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: var(--transition);
+}
+.admin-tab-btn.active, .admin-tab-btn:hover { background: var(--primary); color: #000; border-color: var(--primary); }
+
+.admin-section-content { display: none; flex-direction: column; gap: 0.6rem; }
+.admin-section-content.active { display: flex; }
+
+.admin-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.6rem; }
+.admin-item-card {
+background: rgba(15,15,15,0.8); border: 1px solid var(--border-color); border-radius: 6px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.35rem;
+}
+
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+.admin-table th, .admin-table td { padding: 0.5rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+.admin-table th { color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.6rem; }
+
+.badge-status { padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; }
+.badge-status.pending { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+.badge-status.completed { background: rgba(34, 197, 94, 0.15); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.3); }
+
+.form-group { display: flex; flex-direction: column; gap: 0.2rem; }
+.form-label { font-size: 0.65rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.form-input {
+background: rgba(15, 15, 15, 0.9); border: 1px solid var(--border-color); padding: 0.35rem 0.6rem; border-radius: 5px; color: white; font-size: 0.74rem; outline: none; width: 100%; box-sizing: border-box;
+}
+.form-input:focus { border-color: var(--primary); }
+
+.custom-modal-overlay {
+position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 700; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: var(--transition);
+}
+.custom-modal-overlay.active { opacity: 1; visibility: visible; }
+.custom-modal {
+background: linear-gradient(145deg, #181818 0%, #101010 100%); border: 1px solid var(--border-color); border-radius: 14px; width: 90%; max-width: 350px; padding: 1.25rem; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.9);
+}
+.modal-btn { flex: 1; padding: 0.45rem; border-radius: 6px; font-weight: 600; font-size: 0.75rem; cursor: pointer; transition: var(--transition); }
+.modal-btn-cancel { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); }
+.modal-btn-confirm { background: var(--primary); border: none; color: #000; font-weight: 700; }
+
+.toast-container { position: fixed; bottom: 0.75rem; right: 0.75rem; z-index: 1000; display: flex; flex-direction: column; gap: 0.35rem; }
+.toast-popup {
+background: var(--bg-card-solid); border: 1px solid var(--border-color); color: white; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.72rem; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.8); display: flex; align-items: center; gap: 0.4rem; border-left: 4px solid var(--primary);
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">
+<div class="brand-title">
+<h1 class="glow-title">Eyong's Complex</h1>
+<p>Admin Control Panel</p>
+</div>
+</div>
+<div class="nav-actions">
+<a class="nav-btn" href="customer.html" target="_blank"><i class="fa-solid fa-store"></i> Customer Portal</a>
+</div>
+</header>
+
+<main>
+<div class="admin-container">
+<div class="admin-header">
+<h2><i class="fa-solid fa-shield-halved"></i> Complex Management Console</h2>
+</div>
+<div class="admin-body">
+<div class="admin-tabs">
+<button class="admin-tab-btn active" onclick="switchAdminTab('orders', this)"><i class="fa-solid fa-clipboard-list"></i> Live Orders</button>
+<button class="admin-tab-btn" onclick="switchAdminTab('items', this)"><i class="fa-solid fa-utensils"></i> Catalog</button>
+<button class="admin-tab-btn" onclick="switchAdminTab('categories', this)"><i class="fa-solid fa-folder-tree"></i> Categories / Pages</button>
+<button class="admin-tab-btn" onclick="switchAdminTab('hours', this)"><i class="fa-solid fa-clock"></i> Hours</button>
+<button class="admin-tab-btn" onclick="switchAdminTab('settings', this)"><i class="fa-solid fa-gear"></i> PIN Code</button>
+</div>
+
+<!-- ORDERS TAB -->
+<div class="admin-section-content active" id="adminTabOrders">
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<h3 style="font-size: 0.8rem; color: #fff;">Incoming Customer Requests</h3>
+<button class="nav-btn" onclick="renderAdminOrders()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+</div>
+<div style="overflow-x: auto;">
+<table class="admin-table">
+<thead>
+<tr>
+<th>Customer</th>
+<th>Phone & Details</th>
+<th>Items</th>
+<th>Total (XAF)</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="adminOrdersTableBody">
+<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1rem;">No orders registered yet.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- CATALOG TAB -->
+<div class="admin-section-content" id="adminTabItems">
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<h3 style="font-size: 0.8rem; color: #fff;">Catalog Items Inventory</h3>
+<button class="nav-btn" style="background: var(--primary); color: #000; border: none;" onclick="openItemModal()"><i class="fa-solid fa-plus"></i> Add Item</button>
+</div>
+<div class="admin-card-grid" id="adminCatalogGrid"></div>
+</div>
+
+<!-- CATEGORIES TAB -->
+<div class="admin-section-content" id="adminTabCategories">
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<h3 style="font-size: 0.8rem; color: #fff;">Manage Navigation Tabs & Pages</h3>
+<button class="nav-btn" style="background: var(--primary); color: #000; border: none;" onclick="openCategoryModal()"><i class="fa-solid fa-plus"></i> Add New Page</button>
+</div>
+<div class="admin-card-grid" id="adminCategoryGrid"></div>
+</div>
+
+<!-- HOURS TAB -->
+<div class="admin-section-content" id="adminTabHours">
+<h3 style="font-size: 0.8rem; color: #fff;">Configure Business & Ordering Hours</h3>
+<div class="admin-item-card" style="max-width: 320px;">
+<div class="form-group">
+<label class="form-label">Opening Time</label>
+<input type="time" id="settingOpenTime" class="form-input" value="08:00">
+</div>
+<div class="form-group">
+<label class="form-label">Closing Time</label>
+<input type="time" id="settingCloseTime" class="form-input" value="23:00">
+</div>
+<button class="nav-btn" style="background: var(--primary); color: #000; border: none; justify-content: center; margin-top: 0.3rem;" onclick="saveOperatingHours()">Save Hours</button>
+</div>
+</div>
+
+<!-- SETTINGS TAB -->
+<div class="admin-section-content" id="adminTabSettings">
+<h3 style="font-size: 0.8rem; color: #fff;">Security Settings</h3>
+<div class="admin-item-card" style="max-width: 320px;">
+<div class="form-group">
+<label class="form-label">Update Admin PIN</label>
+<input type="password" id="newAdminPinInput" class="form-input" placeholder="New PIN">
+</div>
+<button class="nav-btn" style="background: var(--primary); color: #000; border: none; justify-content: center; margin-top: 0.3rem;" onclick="saveNewAdminPin()">Save PIN Code</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<!-- ITEM MODAL -->
+<div class="custom-modal-overlay" id="adminItemModalOverlay">
+<div class="custom-modal" style="max-width: 350px; text-align: left;">
+<h3 style="font-size: 0.88rem; font-weight: 700; margin-bottom: 0.6rem; color: var(--primary);" id="itemModalTitle">Add Item</h3>
+<div style="display: flex; flex-direction: column; gap: 0.5rem;">
+<input type="hidden" id="editItemId">
+<div class="form-group">
+<label class="form-label">Item Name</label>
+<input type="text" id="modalItemName" class="form-input" placeholder="e.g. Grilled Chicken">
+</div>
+<div class="form-group">
+<label class="form-label">Category / Page</label>
+<select id="modalItemCategory" class="form-input" style="background: var(--bg-card-solid);"></select>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem;">
+<div class="form-group">
+<label class="form-label">Price (XAF)</label>
+<input type="number" id="modalItemPrice" class="form-input" placeholder="4500">
+</div>
+<div class="form-group">
+<label class="form-label">Booking Type</label>
+<select id="modalItemRule" class="form-input" style="background: var(--bg-card-solid);">
+<option value="STANDARD">Standard Item</option>
+<option value="PER_PERSON">Per Person (Pool)</option>
+<option value="PER_DAY">Per Day (Lodge)</option>
+</select>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">Tag / Label</label>
+<input type="text" id="modalItemTag" class="form-input" placeholder="e.g. Special">
+</div>
+<div class="form-group">
+<label class="form-label">Image URL</label>
+<input type="text" id="modalItemImage" class="form-input" placeholder="https://image-url...">
+</div>
+<div class="form-group">
+<label class="form-label">Description</label>
+<textarea id="modalItemDesc" class="form-input" rows="2" placeholder="Brief description..."></textarea>
+</div>
+<div style="display: flex; gap: 0.5rem; margin-top: 0.3rem;">
+<button class="modal-btn modal-btn-cancel" onclick="closeItemModal()">Cancel</button>
+<button class="modal-btn modal-btn-confirm" onclick="saveCatalogItem()">Save</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- CATEGORY MODAL -->
+<div class="custom-modal-overlay" id="adminCategoryModalOverlay">
+<div class="custom-modal" style="max-width: 320px; text-align: left;">
+<h3 style="font-size: 0.88rem; font-weight: 700; margin-bottom: 0.6rem; color: var(--primary);">Add New Page / Category</h3>
+<div style="display: flex; flex-direction: column; gap: 0.5rem;">
+<div class="form-group">
+<label class="form-label">Key ID (Uppercase)</label>
+<input type="text" id="modalCatKey" class="form-input" placeholder="e.g. SPA">
+</div>
+<div class="form-group">
+<label class="form-label">Display Name / Title</label>
+<input type="text" id="modalCatLabel" class="form-input" placeholder="e.g. Spa & Massage">
+</div>
+<div class="form-group">
+<label class="form-label">FontAwesome Icon Class</label>
+<input type="text" id="modalCatIcon" class="form-input" placeholder="e.g. fa-spa">
+</div>
+<div style="display: flex; gap: 0.5rem; margin-top: 0.3rem;">
+<button class="modal-btn modal-btn-cancel" onclick="closeCategoryModal()">Cancel</button>
+<button class="modal-btn modal-btn-confirm" onclick="saveCategorySection()">Save Page</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- PIN GATE MODAL -->
+<div class="custom-modal-overlay active" id="pinGateModal">
+<div class="custom-modal">
+<h3 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; color: #fff;">Admin Authorization</h3>
+<p style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.6rem;">Enter Admin PIN Code to access dashboard (Default: 674104)</p>
+<input type="password" id="gatePinInput" class="form-input" placeholder="Enter PIN..." style="margin-bottom:0.5rem;">
+<button class="modal-btn modal-btn-confirm" style="width:100%; padding:0.5rem;" onclick="verifyAdminPin()">Unlock Dashboard</button>
+</div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+let currentAdminPin = localStorage.getItem('eyong_admin_pin') || '674104';
+let storeOpenTime = localStorage.getItem('eyong_open_time') || '08:00';
+let storeCloseTime = localStorage.getItem('eyong_close_time') || '23:00';
+
+let catalogItems = JSON.parse(localStorage.getItem('eyong_catalog_items')) || [];
+let dynamicCategories = JSON.parse(localStorage.getItem('eyong_categories')) || [];
+let pendingOrders = JSON.parse(localStorage.getItem('eyong_orders')) || [];
+
+function saveStateToLocalStorage() {
+localStorage.setItem('eyong_admin_pin', currentAdminPin);
+localStorage.setItem('eyong_open_time', storeOpenTime);
+localStorage.setItem('eyong_close_time', storeCloseTime);
+localStorage.setItem('eyong_catalog_items', JSON.stringify(catalogItems));
+localStorage.setItem('eyong_categories', JSON.stringify(dynamicCategories));
+localStorage.setItem('eyong_orders', JSON.stringify(pendingOrders));
+}
+
+function verifyAdminPin() {
+const entered = document.getElementById('gatePinInput').value.trim();
+if(entered === currentAdminPin) {
+document.getElementById('pinGateModal').classList.remove('active');
+renderAdminOrders();
+renderAdminCatalog();
+renderAdminCategories();
+document.getElementById('settingOpenTime').value = storeOpenTime;
+document.getElementById('settingCloseTime').value = storeCloseTime;
+} else {
+showToast('Incorrect PIN code.');
+}
+}
+
+function switchAdminTab(tabName, btn) {
+document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+document.querySelectorAll('.admin-section-content').forEach(c => c.classList.remove('active'));
+btn.classList.add('active');
+document.getElementById('adminTab' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
+}
+
+function renderAdminOrders() {
+const tbody = document.getElementById('adminOrdersTableBody');
+if(pendingOrders.length === 0) {
+tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1rem;">No orders registered yet.</td></tr>';
+return;
+}
+let html = '';
+pendingOrders.forEach((o, index) => {
+let itemsStr = o.items.map(i => `${i.name} (${i.quantity})`).join(', ');
+let badgeClass = o.status === 'Completed' ? 'completed' : 'pending';
+html += `
+<tr>
+<td><strong>${o.customerName}</strong><br><span style="font-size:0.6rem; color:var(--text-muted);">${o.timestamp}</span></td>
+<td>${o.customerPhone}<br><span style="font-size:0.6rem; color:var(--primary);">${o.fulfillment}</span></td>
+<td style="max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${itemsStr}">${itemsStr}</td>
+<td><strong>XAF ${o.total.toLocaleString()}</strong></td>
+<td><span class="badge-status ${badgeClass}">${o.status}</span></td>
+<td>
+<button class="nav-btn" style="padding:0.1rem 0.4rem; font-size:0.6rem; display:inline-block;" onclick="toggleOrderStatus(${index})">Toggle</button>
+<button class="nav-btn" style="padding:0.1rem 0.4rem; font-size:0.6rem; border-color:var(--danger); color:var(--danger); display:inline-block;" onclick="deleteOrder(${index})"><i class="fa-solid fa-trash"></i></button>
+</td>
+</tr>`;
+});
+tbody.innerHTML = html;
+}
+
+function toggleOrderStatus(index) {
+pendingOrders[index].status = pendingOrders[index].status === 'Pending' ? 'Completed' : 'Pending';
+saveStateToLocalStorage();
+renderAdminOrders();
+}
+
+function deleteOrder(index) {
+pendingOrders.splice(index, 1);
+saveStateToLocalStorage();
+renderAdminOrders();
+}
+
+function renderAdminCatalog() {
+const grid = document.getElementById('adminCatalogGrid');
+let html = '';
+catalogItems.forEach((item) => {
+html += `
+<div class="admin-item-card">
+<div style="display:flex; justify-content:space-between; align-items:flex-start;">
+<h4 style="font-size:0.74rem; color:#fff;">${item.name}</h4>
+<span style="font-size:0.65rem; color:var(--primary); font-weight:700;">XAF ${item.price.toLocaleString()}</span>
+</div>
+<p style="font-size:0.6rem; color:var(--text-muted);">Category: ${item.category} | Tag: ${item.tag}</p>
+<div style="display:flex; gap:0.3rem; margin-top:auto;">
+<button class="nav-btn" style="flex:1; justify-content:center; padding:0.2rem;" onclick="openItemModal('${item.id}')">Edit</button>
+<button class="nav-btn" style="flex:1; justify-content:center; padding:0.2rem; border-color:var(--danger); color:var(--danger);" onclick="deleteCatalogItem('${item.id}')">Delete</button>
+</div>
+</div>`;
+});
+grid.innerHTML = html;
+}
+
+function openItemModal(itemId = null) {
+const catSelect = document.getElementById('modalItemCategory');
+catSelect.innerHTML = dynamicCategories.map(c => `<option value="${c.key}">${c.label}</option>`).join('');
+
+if(itemId) {
+const item = catalogItems.find(i => i.id === itemId);
+document.getElementById('itemModalTitle').innerText = 'Edit Item';
+document.getElementById('editItemId').value = item.id;
+document.getElementById('modalItemName').value = item.name;
+document.getElementById('modalItemCategory').value = item.category;
+document.getElementById('modalItemPrice').value = item.price;
+document.getElementById('modalItemRule').value = item.bookingRule;
+document.getElementById('modalItemTag').value = item.tag;
+document.getElementById('modalItemImage').value = item.image;
+document.getElementById('modalItemDesc').value = item.desc;
+} else {
+document.getElementById('itemModalTitle').innerText = 'Add Item';
+document.getElementById('editItemId').value = '';
+document.getElementById('modalItemName').value = '';
+document.getElementById('modalItemPrice').value = '';
+document.getElementById('modalItemTag').value = '';
+document.getElementById('modalItemImage').value = '';
+document.getElementById('modalItemDesc').value = '';
+}
+document.getElementById('adminItemModalOverlay').classList.add('active');
+}
+
+function closeItemModal() {
+document.getElementById('adminItemModalOverlay').classList.remove('active');
+}
+
+function saveCatalogItem() {
+const id = document.getElementById('editItemId').value;
+const name = document.getElementById('modalItemName').value.trim();
+const category = document.getElementById('modalItemCategory').value;
+const price = Number(document.getElementById('modalItemPrice').value);
+const bookingRule = document.getElementById('modalItemRule').value;
+const tag = document.getElementById('modalItemTag').value.trim();
+const image = document.getElementById('modalItemImage').value.trim() || 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&q=80';
+const desc = document.getElementById('modalItemDesc').value.trim();
+
+if(!name || !price) { showToast('Please provide item name and price.'); return; }
+
+if(id) {
+const idx = catalogItems.findIndex(i => i.id === id);
+if(idx > -1) catalogItems[idx] = { id, name, category, price, bookingRule, tag, image, desc };
+} else {
+catalogItems.push({ id: 'item_' + Date.now(), name, category, price, bookingRule, tag, image, desc });
+}
+
+saveStateToLocalStorage();
+closeItemModal();
+renderAdminCatalog();
+showToast('Catalog updated.');
+}
+
+function deleteCatalogItem(id) {
+catalogItems = catalogItems.filter(i => i.id !== id);
+saveStateToLocalStorage();
+renderAdminCatalog();
+showToast('Item deleted.');
+}
+
+function renderAdminCategories() {
+const grid = document.getElementById('adminCategoryGrid');
+let html = '';
+dynamicCategories.forEach((cat) => {
+html += `
+<div class="admin-item-card">
+<h4 style="font-size:0.74rem; color:#fff;"><i class="fa-solid ${cat.icon}"></i> ${cat.label}</h4>
+<span style="font-size:0.6rem; color:var(--text-muted);">Key: ${cat.key}</span>
+<button class="nav-btn" style="justify-content:center; margin-top:auto; border-color:var(--danger); color:var(--danger);" onclick="deleteCategorySection('${cat.key}')">Delete Page</button>
+</div>`;
+});
+grid.innerHTML = html;
+}
+
+function openCategoryModal() {
+document.getElementById('modalCatKey').value = '';
+document.getElementById('modalCatLabel').value = '';
+document.getElementById('modalCatIcon').value = 'fa-utensils';
+document.getElementById('adminCategoryModalOverlay').classList.add('active');
+}
+
+function closeCategoryModal() {
+document.getElementById('adminCategoryModalOverlay').classList.remove('active');
+}
+
+function saveCategorySection() {
+const key = document.getElementById('modalCatKey').value.trim().toUpperCase();
+const label = document.getElementById('modalCatLabel').value.trim();
+const icon = document.getElementById('modalCatIcon').value.trim() || 'fa-folder';
+
+if(!key || !label) { showToast('Please provide Key ID and Label.'); return; }
+if(dynamicCategories.some(c => c.key === key)) { showToast('Category key already exists.'); return; }
+
+dynamicCategories.push({ key, label, icon });
+saveStateToLocalStorage();
+closeCategoryModal();
+renderAdminCategories();
+showToast('New page added.');
+}
+
+function deleteCategorySection(key) {
+if(dynamicCategories.length <= 1) { showToast('You must keep at least one category.'); return; }
+dynamicCategories = dynamicCategories.filter(c => c.key !== key);
+catalogItems = catalogItems.filter(i => i.category !== key);
+saveStateToLocalStorage();
+renderAdminCategories();
+showToast('Category deleted.');
+}
+
+function saveOperatingHours() {
+storeOpenTime = document.getElementById('settingOpenTime').value;
+storeCloseTime = document.getElementById('settingCloseTime').value;
+saveStateToLocalStorage();
+showToast('Operating hours saved.');
+}
+
+function saveNewAdminPin() {
+const newPin = document.getElementById('newAdminPinInput').value.trim();
+if(newPin.length < 4) { showToast('PIN must be at least 4 digits.'); return; }
+currentAdminPin = newPin;
+document.getElementById('newAdminPinInput').value = '';
+saveStateToLocalStorage();
+showToast('Admin PIN updated.');
+}
+
+function showToast(msg) {
+const container = document.getElementById('toastContainer');
+const toast = document.createElement('div');
+toast.className = 'toast-popup';
+toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--primary);"></i> ${msg}`;
+container.appendChild(toast);
+setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+</script>
+
+<script>
+  async function peebazGetUniversal() {
+    const endpoint = 'http://localhost:3000/api/v1/data';
+    const apiKey = 'peebaz_live_19fcdab5fea_ax2atq7t28_0er7w8si14bv_sec';
+    try {
+      const response = await fetch(endpoint, {
+        method: 'GET',
+        headers: { 'x-api-key': apiKey }
+      });
+      return await response.json();
+    } catch (err) {
+      return { success: false, orders: [] };
+    }
+  }
+</script>
+</body>
+</html>
