@@ -591,6 +591,29 @@
             color: white;
         }
 
+        .divider-text {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin: 1.25rem 0;
+        }
+
+        .divider-text::before, .divider-text::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .divider-text::before {
+            margin-right: .75em;
+        }
+
+        .divider-text::after {
+            margin-left: .75em;
+        }
+
         footer {
             text-align: center;
             padding: 1.5rem;
@@ -763,9 +786,22 @@
     <div id="auth-screen" class="screen-container" style="display: none;">
         <div class="card" style="max-width: 480px;">
             <h2>Universal Ownership Access</h2>
-            <p>Authenticate your ownership credentials to unlock the developer console.</p>
+            <p>Complete payment via PayPal or authenticate ownership credentials below.</p>
             
-            <div class="form-group" style="margin-top: 1rem;">
+            <!-- PayPal Hosted Button Integration -->
+            <div style="margin-bottom: 1rem;">
+                <script src="https://www.paypal.com/sdk/js?client-id=BAAqHELdBpTopZAqAENijboETBuRbt3tl2FaFVMIGm0Uy3e0KX6fYgPjnBpbc1pe7c20pHipia4r7-atkM&components=hosted-buttons&disable-funding=venmo&currency=USD"></script>
+                <div id="paypal-container-X89PLHKF9E3JN"></div>
+                <script>
+                  paypal.HostedButtons({
+                    hostedButtonId: "X89PLHKF9E3JN",
+                  }).render("#paypal-container-X89PLHKF9E3JN");
+                </script>
+            </div>
+
+            <div class="divider-text">OR ENTER OWNERSHIP NAME</div>
+
+            <div class="form-group">
                 <label>Owner Quick Bypass</label>
                 <input type="text" id="bypass-name-input" placeholder="Enter owner name">
             </div>
