@@ -124,3 +124,4 @@ error: "/data/data/com.termux/files/usr/lib/node_modules/pm2/lib/Daemon.js" has 
 error: "/data/data/com.termux/files/usr/lib/node_modules/pm2/lib/Daemon.js" has bad ELF magic: 2f2a2a0a
 error: "/data/data/com.termux/files/usr/lib/node_modules/pm2/lib/Daemon.js" has bad ELF magic: 2f2a2a0a
 error: "/data/data/com.termux/files/usr/lib/node_modules/pm2/lib/Daemon.js" has bad ELF magic: 2f2a2a0a
+error: "/data/data/com.termux/files/usr/lib/node_modules/pm2/lib/Daemon.js" has bad ELF magic: 2f2a2a0a
