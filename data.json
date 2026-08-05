@@ -1,0 +1,10 @@
+{
+  "tenants": [
+    {
+      "email": "test@peedev.com",
+      "apiKey": "pee_live_ka1s6lmagsgfrcamc94sa",
+      "createdAt": "2026-08-05T17:59:10.649Z"
+    }
+  ],
+  "records": []
+}
