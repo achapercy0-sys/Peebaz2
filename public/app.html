@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pee dev Studio</title>
+    <style>
+        body { background: #030712; color: #fff; font-family: sans-serif; padding: 20px; text-align: center; }
+        .box { background: #111827; border: 1px solid #374151; padding: 20px; border-radius: 8px; max-width: 400px; margin: 40px auto; }
+        button { background: #3b82f6; color: #fff; border: none; padding: 12px 20px; font-size: 16px; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 15px; }
+        pre { background: #000; color: #38bdf8; padding: 10px; border-radius: 6px; text-align: left; overflow: auto; margin-top: 15px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>Pee dev API Engine</h1>
+    <div class="box">
+        <p>Click the button below to test immediate JavaScript execution and database write:</p>
+        <button onclick="runTest()">Run Test Action</button>
+        <pre id="output">Waiting for action...</pre>
+    </div>
+    <script>
+        function runTest() {
+            try {
+                let count = localStorage.getItem("click_count") || 0;
+                count++;
+                localStorage.setItem("click_count", count);
+                document.getElementById("output").innerText = "Success! Button clicked " + count + " times.\nTimestamp: " + new Date().toLocaleTimeString();
+            } catch(e) {
+                document.getElementById("output").innerText = "Error: " + e.message;
+            }
+        }
+    </script>
+</body>
+</html>

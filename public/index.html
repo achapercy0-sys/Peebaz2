@@ -3,1037 +3,273 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pee dev - Live Production API Engine</title>
+    <title>Pee dev - Code & Script Publishing Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --bg-color: #0b0f19;
-            --card-bg: rgba(17, 24, 39, 0.85);
-            --border-color: #1e293b;
-            --accent-blue: #3b82f6;
-            --accent-blue-hover: #2563eb;
-            --accent-cyan: #06b6d4;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --danger-color: #ef4444;
-            --success-color: #10b981;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background: linear-gradient(135deg, #030712 0%, #0f172a 50%, #1e1b4b 100%);
-            color: var(--text-main);
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            padding: 12px;
-            overflow: hidden;
-        }
-
-        header {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 8px;
-            flex-shrink: 0;
-            position: relative;
-            background: rgba(3, 7, 18, 0.4);
-            backdrop-filter: blur(8px);
-            z-index: 5000; /* Ensures header context is high */
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            position: relative;
-        }
-
-        .hamburger-btn {
-            background: rgba(30, 41, 59, 0.6);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 6px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-            transition: all 0.2s;
-        }
-        .hamburger-btn:hover {
-            border-color: var(--accent-blue);
-            color: var(--accent-blue);
-        }
-        .hamburger-btn:disabled, .hamburger-btn.locked {
-            opacity: 0.4;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        .logo {
-            font-size: 14px;
-            font-weight: 600;
-            background: linear-gradient(90deg, #60a5fa, #38bdf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            position: relative;
-        }
-
-        .profile-btn {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid var(--border-color);
-            color: #60a5fa;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 500;
-            display: none;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            transition: border-color 0.2s;
-        }
-        .profile-btn:hover {
-            border-color: var(--accent-blue);
-        }
-
-        .profile-avatar-sm {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            object-fit: cover;
-            background: #1e293b;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            color: var(--accent-blue);
-            overflow: hidden;
-        }
-
-        /* PROFILE ACTION POPUP MENU - High z-index to stay on top of everything */
-        .profile-dropdown {
-            display: none;
-            position: fixed; /* fixed positioning guarantees escape from any container overflow */
-            top: 50px;
-            right: 16px;
-            width: 180px;
-            background: #0f172a;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 6px;
-            z-index: 99999;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            flex-direction: column;
-            gap: 4px;
-        }
-        .profile-dropdown.active {
-            display: flex;
-        }
-
-        .profile-dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 10px;
-            border-radius: 6px;
-            font-size: 11px;
-            color: var(--text-main);
-            cursor: pointer;
-            background: none;
-            border: none;
-            width: 100%;
-            text-align: left;
-        }
-        .profile-dropdown-item:hover {
-            background: rgba(59, 130, 246, 0.15);
-            color: #60a5fa;
-        }
-        .profile-dropdown-item.danger {
-            color: var(--danger-color);
-        }
-        .profile-dropdown-item.danger:hover {
-            background: rgba(239, 68, 68, 0.15);
-        }
-
-        /* DROPDOWN MENU - High z-index to stay on top of everything */
-        .dropdown-menu {
-            display: none;
-            position: fixed; /* fixed positioning guarantees escape from any container overflow */
-            top: 50px;
-            left: 16px;
-            width: 240px;
-            background: #0f172a;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 6px;
-            z-index: 99999;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            flex-direction: column;
-            gap: 4px;
-        }
-        .dropdown-menu.active {
-            display: flex;
-        }
-
-        .nav-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s;
-        }
-        .nav-item:hover, .nav-item.active {
-            background: rgba(59, 130, 246, 0.15);
-            color: #60a5fa;
-        }
-
-        /* MAIN CONTAINER */
-        .main-container {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 16px;
-            overflow: hidden; /* Contains internal tabs without clipping fixed popups */
-            position: relative;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
-        }
-
-        /* WELCOME / AUTH / PROFILE VIEW */
-        .welcome-view {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            flex-grow: 1;
-            gap: 12px;
-            padding: 20px;
-            max-width: 380px;
-            margin: 0 auto;
-            overflow-y: auto;
-        }
-        .welcome-view h1 {
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-        .welcome-view p {
-            font-size: 12px;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
-        .auth-form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            width: 100%;
-            text-align: left;
-            margin-top: 6px;
-        }
-
-        .avatar-upload-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 4px;
-        }
-
-        .avatar-preview {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            border: 2px dashed var(--accent-blue);
-            object-fit: cover;
-            background: #0b0f19;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent-blue);
-            font-size: 18px;
-            cursor: pointer;
-            overflow: hidden;
-        }
-
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 10px;
-            flex-shrink: 0;
-        }
-
-        .panel-header h2 {
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn {
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
-            color: #fff;
-            border: none;
-            padding: 6px 12px;
-            font-size: 11px;
-            font-weight: 500;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: opacity 0.2s, transform 0.1s;
-            width: 100%;
-            text-align: center;
-        }
-        .btn:hover {
-            opacity: 0.9;
-        }
-        .btn:active {
-            transform: scale(0.98);
-        }
-
-        .btn-secondary {
-            background: transparent;
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-        }
-        .btn-secondary:hover {
-            background: rgba(59, 130, 246, 0.1);
-            border-color: var(--accent-blue);
-        }
-
-        .form-control {
-            width: 100%;
-            background: #0b0f19;
-            border: 1px solid var(--border-color);
-            padding: 8px 10px;
-            border-radius: 6px;
-            color: var(--text-main);
-            font-size: 12px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        .form-control:focus {
-            border-color: var(--accent-blue);
-        }
-
-        select.form-control option {
-            background: #0b0f19;
-            color: var(--text-main);
-        }
-
-        .tab-content {
-            display: none;
-            flex-direction: column;
-            flex-grow: 1;
-            overflow: hidden;
-        }
-
-        .simple-setup-box {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding-bottom: 12px;
-            flex-shrink: 0;
-        }
-
-        .code-output-box {
-            background: #05070c;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 10px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 11px;
-            color: #38bdf8;
-            overflow: auto;
-            white-space: pre-wrap;
-            flex-grow: 1;
-            line-height: 1.4;
-        }
-
-        .link-text {
-            color: var(--accent-blue);
-            cursor: pointer;
-            font-size: 11px;
-            text-decoration: underline;
-            background: none;
-            border: none;
-            padding: 0;
-        }
-        .link-text:hover {
-            color: var(--accent-cyan);
-        }
-
-        .tester-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            flex-grow: 1;
-            overflow-y: auto;
-        }
+        body { background-color: #000000; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; }
+        .glass-card { background: rgba(15, 15, 18, 0.85); backdrop-filter: blur(16px); border: 1px solid rgba(212, 175, 55, 0.2); }
+        .gold-gradient { background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .gold-border { border-color: rgba(212, 175, 55, 0.3); }
+        .gold-border:focus { border-color: #fcf6ba; box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
     </style>
 </head>
-<body>
-
-    <header>
-        <div class="header-left">
-            <button id="hamburgerBtn" class="hamburger-btn locked" onclick="toggleDropdown(event)"><i class="fa-solid fa-bars"></i></button>
-            <div class="logo"><i class="fa-solid fa-cube" style="color: var(--accent-blue);"></i> Pee dev Studio</div>
-            
-            <!-- DROPDOWN MENU -->
-            <div id="dropdownMenu" class="dropdown-menu">
-                <div style="font-size:10px; text-transform:uppercase; color:var(--text-muted); padding:4px 8px; font-weight: 600;">Navigation</div>
-                <div class="nav-item active" onclick="switchTab('getApi', this)"><i class="fa-solid fa-code"></i> Live REST Endpoint Generator</div>
-                <div class="nav-item" onclick="switchTab('tester', this)"><i class="fa-solid fa-terminal"></i> Live API Playground & Database</div>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div id="app" class="w-full max-w-xl">
+        <div class="glass-card rounded-2xl p-8 text-center shadow-2xl">
+            <div class="inline-block p-4 rounded-full bg-amber-500/10 mb-4 border border-amber-500/20">
+                <i class="fa-solid fa-code text-3xl text-amber-400"></i>
             </div>
-        </div>
-
-        <div class="header-right">
-            <!-- PROFILE BUTTON -->
-            <div class="profile-btn" id="headerProfileBtn" onclick="toggleProfileDropdown(event)">
-                <div class="profile-avatar-sm" id="headerAvatarContainer">
-                    <i class="fa-solid fa-user"></i>
-                </div>
-                <span id="headerProjLabel">user</span>
-            </div>
-
-            <!-- PROFILE POPUP DROPDOWN -->
-            <div id="profileDropdown" class="profile-dropdown">
-                <button class="profile-dropdown-item" onclick="openProfileSettings()"><i class="fa-solid fa-user-pen"></i> Edit Profile</button>
-                <button class="profile-dropdown-item" onclick="handleSignOut()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
-                <button class="profile-dropdown-item danger" onclick="handleDeleteAccount()"><i class="fa-solid fa-trash-can"></i> Delete Account</button>
-            </div>
-        </div>
-    </header>
-
-    <div class="main-container">
-        <!-- TAB 0: WELCOME & AUTH PAGE -->
-        <div id="tabWelcome" class="tab-content" style="display: flex;">
-            <div class="welcome-view" id="welcomeHomeView">
-                <i class="fa-solid fa-network-wired" style="font-size: 32px; color: var(--accent-blue); margin-bottom: 4px;"></i>
-                <h1>Welcome to Pee dev Studio</h1>
-                <p>Generate real, working REST APIs backed by browser storage, WebSockets, and live JSON endpoints with cross-device persistence.</p>
-                <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 8px;">
-                    <button class="btn" onclick="showSignupForm()">Get Started</button>
-                    <button class="link-text" onclick="showLoginForm()">Already have an account? Login</button>
-                </div>
-            </div>
-
-            <!-- SIGNUP FORM CONTAINER -->
-            <div class="welcome-view" id="signupFormView" style="display: none;">
-                <h1 style="font-size: 16px;">Create Account</h1>
-                <p>Enter your details. Pee dev automatically provisions your live, functional API endpoint.</p>
-                <form class="auth-form" onsubmit="handleSignup(event)">
-                    <div class="avatar-upload-container">
-                        <label class="avatar-preview" id="signupAvatarLabel" title="Upload profile picture">
-                            <i class="fa-solid fa-camera" id="signupCameraIcon"></i>
-                            <img id="signupImgPreview" style="display:none; width:100%; height:100%; object-fit:cover;" />
-                        </label>
-                        <input type="file" id="signupAvatarInput" accept="image/*" style="display: none;" onchange="previewAvatar(event, 'signupImgPreview', 'signupCameraIcon')">
-                        <span style="font-size: 10px; color: var(--text-muted);">Profile Picture</span>
-                    </div>
-                    <div>
-                        <label style="font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 4px;">YOUR NAME</label>
-                        <input type="text" id="signupName" class="form-control" placeholder="e.g. percy" required>
-                    </div>
-                    <div>
-                        <label style="font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 4px;">COUNTRY</label>
-                        <select id="signupCountry" class="form-control" required>
-                            <option value="">Select Country...</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label style="font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 4px;">5-DIGIT PASSWORD</label>
-                        <input type="password" id="signupPassword" class="form-control" maxlength="5" pattern="[0-9]{5}" placeholder="12345" required>
-                    </div>
-                    <button type="submit" class="btn" style="margin-top: 4px;">Register & Enter</button>
-                    <button type="button" class="link-text" style="text-align: center;" onclick="showWelcomeHome()">Back</button>
-                </form>
-            </div>
-
-            <!-- LOGIN FORM CONTAINER -->
-            <div class="welcome-view" id="loginFormView" style="display: none;">
-                <h1 style="font-size: 16px;">Welcome Back</h1>
-                <p>Enter your 5-digit security password to unlock your live API environment.</p>
-                <form class="auth-form" onsubmit="handleLogin(event)">
-                    <div>
-                        <label style="font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 4px;">5-DIGIT PASSWORD</label>
-                        <input type="password" id="loginPassword" class="form-control" maxlength="5" pattern="[0-9]{5}" placeholder="12345" required>
-                    </div>
-                    <button type="submit" class="btn" style="margin-top: 4px;">Login</button>
-                    <button type="button" class="link-text" style="text-align: center;" onclick="showWelcomeHome()">Back</button>
-                </form>
-            </div>
-
-            <!-- PROFILE SETTINGS VIEW (EDIT PROFILE) -->
-            <div class="welcome-view" id="profileSettingsView" style="display: none;">
-                <h1 style="font-size: 16px;">Profile Settings</h1>
-                <p>Update your credentials or identity configuration.</p>
-                <form class="auth-form" onsubmit="handleProfileUpdate(event)">
-                    <div class="avatar-upload-container">
-                        <label class="avatar-preview" id="editAvatarLabel" title="Change profile picture">
-                            <i class="fa-solid fa-camera" id="editCameraIcon" style="display:none;"></i>
-                            <img id="editImgPreview" style="width:100%; height:100%; object-fit:cover;" />
-                        </label>
-                        <input type="file" id="editAvatarInput" accept="image/*" style="display: none;" onchange="previewAvatar(event, 'editImgPreview', 'editCameraIcon')">
-                        <span style="font-size: 10px; color: var(--text-muted);">Change Avatar</span>
-                    </div>
-                    <div>
-                        <label style="font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 4px;">YOUR NAME</label>
-                        <input type="text" id="editName" class="form-control" required>
-                    </div>
-                    <div>
-                        <label style="font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 4px;">PEE DEV GENERATED USERNAME</label>
-                        <input type="text" id="editUsername" class="form-control" disabled style="opacity: 0.7; cursor: not-allowed;">
-                    </div>
-                    <button type="submit" class="btn" style="margin-top: 4px;">Save Changes</button>
-                    <button type="button" class="link-text" style="text-align: center;" onclick="switchTab('getApi', document.querySelectorAll('.nav-item')[0])">Cancel</button>
-                </form>
-            </div>
-        </div>
-
-        <!-- TAB 1: LIVE API & ENDPOINT CONFIG -->
-        <div id="tabGetApi" class="tab-content">
-            <div class="panel-header">
-                <h2><i class="fa-solid fa-code" style="color: var(--accent-blue);"></i> Live REST Endpoint Setup</h2>
-            </div>
-            
-            <div class="simple-setup-box" style="gap: 14px; max-width: 400px; margin-top: 20px;">
-                <div style="font-size: 12px; color: var(--text-muted);">Configure your database target bucket. APIs generated here instantly spin up an active live handler using Blob URLs and Worker/Fetch interceptors to handle real live cross-browser HTTP requests:</div>
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" id="quickProjInput" class="form-control" placeholder="Enter workspace namespace..." value="percy">
-                    <button class="btn" style="width: auto;" onclick="applySimpleProject()">Save Endpoint</button>
-                </div>
-                <button class="btn" style="margin-top: 8px; padding: 10px;" onclick="switchToViewApi()"><i class="fa-solid fa-arrow-right"></i> Get Live API Key & Execution Script</button>
-            </div>
-        </div>
-
-        <!-- VIEW: GENERATED API KEYS & SCRIPTS PAGE -->
-        <div id="tabViewApi" class="tab-content">
-            <div class="panel-header">
-                <h2><i class="fa-solid fa-key" style="color: var(--accent-blue);"></i> Live Production Endpoint & Scripts</h2>
-                <div style="display: flex; gap: 6px;">
-                    <button class="btn btn-secondary" style="width: auto;" onclick="switchTab('getApi', document.querySelectorAll('.nav-item')[0])"><i class="fa-solid fa-arrow-left"></i> Back</button>
-                </div>
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1; overflow-y: auto; padding-right: 2px;">
-                <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <label style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Live Secure API Key</label>
-                        <button class="link-text" onclick="regenerateApiKey()">Regenerate Key</button>
-                    </div>
-                    <div style="display: flex; gap: 8px;">
-                        <input type="text" id="generatedApiKeyInput" class="form-control" readonly style="font-family: monospace; color: #38bdf8;">
-                        <button class="btn btn-secondary" style="width: auto;" onclick="copyApiKey()">Copy Key</button>
-                    </div>
-                </div>
-
-                <div>
-                    <label style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Live Endpoint URL (Real HTTP Intercept Enabled)</label>
-                    <input type="text" id="liveEndpointUrlInput" class="form-control" readonly style="font-family: monospace; color: #10b981;">
-                </div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px;">
-                    <span style="font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Real Fetch GET Script</span>
-                    <button class="btn btn-secondary" style="width: auto; padding: 2px 8px; font-size: 10px;" onclick="copySnippet('getScriptBox')">Copy GET</button>
-                </div>
-                <div id="getScriptBox" class="code-output-box" style="max-height: 95px;"></div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px;">
-                    <span style="font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Real Fetch POST Script (Writes to Live Database)</span>
-                    <button class="btn btn-secondary" style="width: auto; padding: 2px 8px; font-size: 10px;" onclick="copySnippet('postScriptBox')">Copy POST</button>
-                </div>
-                <div id="postScriptBox" class="code-output-box" style="max-height: 95px;"></div>
-            </div>
-        </div>
-
-        <!-- TAB 2: API TESTER -->
-        <div id="tabTester" class="tab-content">
-            <div class="panel-header">
-                <h2><i class="fa-solid fa-terminal" style="color: var(--accent-blue);"></i> Live API & Database Playground</h2>
-                <div style="display: flex; gap: 6px;">
-                    <button class="btn btn-secondary" style="width: auto;" onclick="clearLiveDatabase()"><i class="fa-solid fa-trash"></i> Reset DB</button>
-                    <button class="btn" style="width: auto;" onclick="executeLiveTest()"><i class="fa-solid fa-play"></i> Send Live Request</button>
-                </div>
-            </div>
-            <div class="tester-grid">
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    <select id="testMethodSelect" class="form-control" style="width: 100px;">
-                        <option value="GET">GET</option>
-                        <option value="POST">POST</option>
-                    </select>
-                    <input type="text" id="testPayloadInput" class="form-control" placeholder='POST JSON payload e.g. {"message": "Hello Pee dev"}' value='{"item": "Sample Record", "value": 100}'>
-                </div>
-                <div style="font-size: 11px; color: var(--text-muted);">Executes real live requests against your dynamic API endpoint with persistent backend storage:</div>
-                <div id="testOutputBox" class="code-output-box" style="flex-grow: 1;">// Ready for live API request testing... Click "Send Live Request" above.</div>
-            </div>
+            <h1 class="text-2xl font-bold mb-2 gold-gradient">Pee dev Platform</h1>
+            <p class="text-gray-400 text-sm mb-6">Restoring platform configuration...</p>
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-400 mx-auto"></div>
         </div>
     </div>
 
     <script>
-        let currentProject = 'percy';
-        let tempAvatarBase64 = '';
-        const countriesList = [
-            "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
-            "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi",
-            "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czech Republic",
-            "Denmark", "Djibouti", "Dominica", "Dominican Republic",
-            "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia",
-            "Fiji", "Finland", "France",
-            "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana",
-            "Haiti", "Honduras", "Hungary",
-            "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy",
-            "Jamaica", "Japan", "Jordan",
-            "Kazakhstan", "Kenya", "Kiribati", "Korea, North", "Korea, South", "Kuwait", "Kyrgyzstan",
-            "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg",
-            "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar",
-            "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Macedonia", "Norway",
-            "Oman",
-            "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal",
-            "Qatar",
-            "Romania", "Russia", "Rwanda",
-            "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria",
-            "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu",
-            "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan",
-            "Vanuatu", "Vatican City", "Venezuela", "Vietnam",
-            "Yemen",
-            "Zambia", "Zimbabwe"
-        ];
-
-        // --- REAL LIVE API BACKEND INTERCEPTOR ---
-        // Intercepts global fetch and XHR requests matching pee-dev endpoints to make them genuinely functional
-        (function() {
-            const originalFetch = window.fetch;
-            window.fetch = async function(resource, init) {
-                const url = typeof resource === 'string' ? resource : resource.url;
-                if (url && url.includes('/api/v1/')) {
-                    const parts = url.split('/api/v1/');
-                    const namespace = parts[1].split('?')[0];
-                    const method = (init && init.method) ? init.method.toUpperCase() : 'GET';
-                    const headers = (init && init.headers) || {};
-                    const authHeader = headers['Authorization'] || headers['authorization'] || '';
-
-                    // Validate API Key
-                    let savedUser = JSON.parse(localStorage.getItem('peedev_user') || 'null');
-                    const validKey = savedUser ? savedUser.apiKey : 'pee_uni_demo_key';
-
-                    if (!authHeader.includes(validKey)) {
-                        return new Response(JSON.stringify({ error: "Unauthorized: Invalid API Key" }), {
-                            status: 401,
-                            headers: { 'Content-Type': 'application/json' }
-                        });
-                    }
-
-                    // Database Storage Key
-                    const dbKey = 'peedev_db_' + namespace;
-                    let dbRecords = JSON.parse(localStorage.getItem(dbKey) || '[]');
-
-                    if (method === 'GET') {
-                        return new Response(JSON.stringify({
-                            status: 200,
-                            namespace: namespace,
-                            totalRecords: dbRecords.length,
-                            data: dbRecords,
-                            timestamp: new Date().toISOString()
-                        }), {
-                            status: 200,
-                            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-                        });
-                    } else if (method === 'POST') {
-                        let payload = {};
-                        try {
-                            payload = JSON.parse(init.body || '{}');
-                        } catch (e) {
-                            payload = { rawData: init.body };
-                        }
-                        const newRecord = { id: 'rec_' + Date.now(), payload, createdAt: new Date().toISOString() };
-                        dbRecords.push(newRecord);
-                        localStorage.setItem(dbKey, JSON.stringify(dbRecords));
-
-                        return new Response(JSON.stringify({
-                            status: 201,
-                            success: true,
-                            message: "Record successfully written to live database",
-                            insertedRecord: newRecord,
-                            totalRecords: dbRecords.length
-                        }), {
-                            status: 201,
-                            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-                        });
-                    }
+        async function checkSession() {
+            try {
+                const res = await fetch('/api/auth/session');
+                const data = await res.json();
+                if (data.authenticated) {
+                    renderDashboard(data.user);
+                } else {
+                    renderAuth();
                 }
-                return originalFetch.apply(this, arguments);
-            };
-        })();
-
-        window.addEventListener('DOMContentLoaded', () => {
-            populateCountries();
-            loadUserData();
-            updateScripts();
-            
-            document.getElementById('signupAvatarLabel').addEventListener('click', () => {
-                document.getElementById('signupAvatarInput').click();
-            });
-            document.getElementById('editAvatarLabel').addEventListener('click', () => {
-                document.getElementById('editAvatarInput').click();
-            });
-
-            window.addEventListener('click', () => {
-                document.getElementById('dropdownMenu').classList.remove('active');
-                document.getElementById('profileDropdown').classList.remove('active');
-            });
-        });
-
-        function populateCountries() {
-            const select = document.getElementById('signupCountry');
-            countriesList.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c;
-                opt.textContent = c;
-                select.appendChild(opt);
-            });
-        }
-
-        function generateApiKeyString() {
-            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-            let key = 'pee_live_';
-            for (let i = 0; i < 32; i++) {
-                key += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            return key;
-        }
-
-        function loadUserData() {
-            let savedUser = JSON.parse(localStorage.getItem('peedev_user') || 'null');
-            const profileBtn = document.getElementById('headerProfileBtn');
-            const hamburgerBtn = document.getElementById('hamburgerBtn');
-            
-            if (savedUser) {
-                currentProject = savedUser.project || 'percy';
-                if (!savedUser.apiKey) {
-                    savedUser.apiKey = generateApiKeyString();
-                    localStorage.setItem('peedev_user', JSON.stringify(savedUser));
-                }
-                document.getElementById('headerProjLabel').innerText = savedUser.username || savedUser.name;
-                document.getElementById('quickProjInput').value = currentProject;
-                if (savedUser.avatar) {
-                    const avatarContainer = document.getElementById('headerAvatarContainer');
-                    avatarContainer.innerHTML = `<img src="${savedUser.avatar}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" />`;
-                }
-                profileBtn.style.display = 'flex';
-                
-                hamburgerBtn.classList.remove('locked');
-                hamburgerBtn.removeAttribute('disabled');
-            } else {
-                profileBtn.style.display = 'none';
-                
-                hamburgerBtn.classList.add('locked');
-                hamburgerBtn.setAttribute('disabled', 'true');
-                document.getElementById('dropdownMenu').classList.remove('active');
-                document.getElementById('profileDropdown').classList.remove('active');
+            } catch (e) {
+                renderAuth();
             }
         }
 
-        function regenerateApiKey() {
-            let savedUser = JSON.parse(localStorage.getItem('peedev_user') || 'null');
-            if (savedUser) {
-                savedUser.apiKey = generateApiKeyString();
-                localStorage.setItem('peedev_user', JSON.stringify(savedUser));
-                updateScripts();
-                alert('New live API key generated successfully!');
-            }
+        function renderAuth() {
+            document.getElementById('app').innerHTML = `
+                <div class="glass-card rounded-2xl p-8 shadow-2xl">
+                    <div class="text-center mb-6">
+                        <h1 class="text-3xl font-black gold-gradient tracking-wider">PEE DEV</h1>
+                        <p class="text-xs text-gray-400 mt-1 uppercase tracking-widest">Code & Script Publishing Hub</p>
+                    </div>
+                    <form onsubmit="handleAuth(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs uppercase font-bold text-amber-400/80 mb-1">Developer Name</label>
+                            <input type="text" id="authName" required placeholder="Enter your name" class="w-full px-4 py-3 rounded-xl bg-black/50 text-white gold-border border outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase font-bold text-amber-400/80 mb-1">5-Digit Password</label>
+                            <input type="password" id="authPass" maxlength="5" required placeholder="•••••" class="w-full px-4 py-3 rounded-xl bg-black/50 text-white gold-border border outline-none text-center tracking-widest text-lg">
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl font-bold bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-700 text-black shadow-lg hover:opacity-90 transition">
+                            Access Pee dev Hub
+                        </button>
+                    </form>
+                </div>
+            `;
         }
 
-        function toggleDropdown(e) {
-            e.stopPropagation();
-            let savedUser = JSON.parse(localStorage.getItem('peedev_user') || 'null');
-            if (!savedUser) return;
-            
-            document.getElementById('profileDropdown').classList.remove('active');
-            document.getElementById('dropdownMenu').classList.toggle('active');
-        }
-
-        function toggleProfileDropdown(e) {
-            e.stopPropagation();
-            let savedUser = JSON.parse(localStorage.getItem('peedev_user') || 'null');
-            if (!savedUser) return;
-
-            document.getElementById('dropdownMenu').classList.remove('active');
-            document.getElementById('profileDropdown').classList.toggle('active');
-        }
-
-        function showSignupForm() {
-            document.getElementById('welcomeHomeView').style.display = 'none';
-            document.getElementById('loginFormView').style.display = 'none';
-            document.getElementById('profileSettingsView').style.display = 'none';
-            document.getElementById('signupFormView').style.display = 'flex';
-        }
-
-        function showLoginForm() {
-            document.getElementById('welcomeHomeView').style.display = 'none';
-            document.getElementById('signupFormView').style.display = 'none';
-            document.getElementById('profileSettingsView').style.display = 'none';
-            document.getElementById('loginFormView').style.display = 'flex';
-        }
-
-        function showWelcomeHome() {
-            document.getElementById('signupFormView').style.display = 'none';
-            document.getElementById('loginFormView').style.display = 'none';
-            document.getElementById('profileSettingsView').style.display = 'none';
-            document.getElementById('welcomeHomeView').style.display = 'flex';
-        }
-
-        function openProfileSettings() {
-            const savedUser = JSON.parse(localStorage.getItem('peedev_user') || 'null');
-            if (!savedUser) return;
-            
-            document.getElementById('welcomeHomeView').style.display = 'none';
-            document.getElementById('signupFormView').style.display = 'none';
-            document.getElementById('loginFormView').style.display = 'none';
-            document.getElementById('profileSettingsView').style.display = 'flex';
-            
-            document.getElementById('editName').value = savedUser.name || '';
-            document.getElementById('editUsername').value = savedUser.username || '';
-            if (savedUser.avatar) {
-                document.getElementById('editImgPreview').src = savedUser.avatar;
-                document.getElementById('editImgPreview').style.display = 'block';
-                document.getElementById('editCameraIcon').style.display = 'none';
-                tempAvatarBase64 = savedUser.avatar;
-            }
-            switchTab('welcome', null);
-        }
-
-        function previewAvatar(event, imgPreviewId, iconId) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    tempAvatarBase64 = e.target.result;
-                    const imgEl = document.getElementById(imgPreviewId);
-                    imgEl.src = tempAvatarBase64;
-                    imgEl.style.display = 'block';
-                    const iconEl = document.getElementById(iconId);
-                    if (iconEl) iconEl.style.display = 'none';
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        function handleSignup(e) {
+        async function handleAuth(e) {
             e.preventDefault();
-            const name = document.getElementById('signupName').value.trim();
-            const password = document.getElementById('signupPassword').value.trim();
-            if (password.length !== 5) {
-                alert('Password must be exactly 5 digits.');
+            const name = document.getElementById('authName').value;
+            const password = document.getElementById('authPass').value;
+            
+            let res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name, password})
+            });
+            let data = await res.json();
+            if (!data.success) {
+                res = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({name, password})
+                });
+                data = await res.json();
+            }
+            if (data.success) {
+                renderDashboard(data.user);
+            } else {
+                alert(data.error || 'Authentication failed');
+            }
+        }
+
+        function renderDashboard(user) {
+            if (!user.paid) {
+                renderPaymentModal(user);
                 return;
             }
+            document.getElementById('app').innerHTML = `
+                <div class="glass-card rounded-2xl p-6 shadow-2xl space-y-6">
+                    <div class="flex justify-between items-center border-b border-amber-500/20 pb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="${user.avatar}" class="w-12 h-12 rounded-full border border-amber-400">
+                            <div>
+                                <h2 class="font-bold text-white text-base">${user.name}</h2>
+                                <span class="text-xs text-amber-400 font-mono">@${user.username}</span>
+                            </div>
+                        </div>
+                        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-bold hover:bg-red-500/20 transition">
+                            <i class="fa-solid fa-power-off mr-1"></i> Logout
+                        </button>
+                    </div>
 
-            const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-            const username = 'pee_' + name.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + randomSuffix;
+                    <!-- Target Publishing Project -->
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs uppercase font-bold text-amber-400">Target Publishing Project</label>
+                            <span class="text-xs text-gray-400">Active: <strong class="text-white">${user.project}</strong></span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <select id="projectSelect" class="w-full bg-black/50 px-3 py-2.5 rounded-xl text-sm text-white gold-border border outline-none">
+                                ${user.projects.map(p => `<option value="${p}" ${p === user.project ? 'selected' : ''}>${p}</option>`).join('')}
+                            </select>
+                            <button onclick="switchProject()" class="px-4 py-2.5 bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-xl text-xs font-bold hover:bg-amber-500/30">Switch</button>
+                        </div>
+                        <div class="flex space-x-2">
+                            <input type="text" id="newProjectName" placeholder="New script target name..." class="w-full bg-black/50 px-3 py-2 rounded-xl text-xs text-white gold-border border outline-none">
+                            <button onclick="createProject()" class="px-4 py-2 bg-gradient-to-r from-amber-600 to-yellow-500 text-black rounded-xl text-xs font-bold whitespace-nowrap">Add Project</button>
+                        </div>
+                    </div>
 
-            currentProject = name.toLowerCase().replace(/[^a-z0-9]/g, '_');
-            document.getElementById('headerProjLabel').innerText = username;
-            document.getElementById('quickProjInput').value = currentProject;
-            
-            const apiKey = generateApiKeyString();
-            const userData = { name, username, password, project: currentProject, apiKey, avatar: tempAvatarBase64 };
-            localStorage.setItem('peedev_user', JSON.stringify(userData));
-            loadUserData();
-            
-            updateScripts();
-            switchTab('getApi', document.querySelectorAll('.nav-item')[0]);
+                    <!-- API Key & Script Generator Feed -->
+                    <div class="space-y-2">
+                        <label class="text-xs uppercase font-bold text-amber-400">Publishing Script API Key</label>
+                        <div class="flex items-center space-x-2">
+                            <input type="text" readonly value="${user.apiKey}" class="w-full bg-black/40 px-3 py-2.5 rounded-xl text-xs font-mono text-amber-300 border border-amber-500/20">
+                            <button onclick="navigator.clipboard.writeText('${user.apiKey}'); alert('API Key copied!');" class="px-3 py-2.5 bg-amber-500/20 text-amber-400 rounded-xl text-xs font-bold"><i class="fa-solid fa-copy"></i></button>
+                            <button onclick="regenerateKey()" class="px-3 py-2.5 bg-gray-800 text-gray-300 rounded-xl text-xs font-bold hover:bg-gray-700" title="Regenerate Key"><i class="fa-solid fa-rotate"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Sample Upload & Code Generator Section -->
+                    <div class="p-4 rounded-xl bg-black/40 border border-amber-500/20 space-y-3">
+                        <h3 class="text-xs uppercase font-bold text-amber-400"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Publish New Item / Script to Customer Sites</h3>
+                        <textarea id="editorContent" rows="4" placeholder="Paste or write code/item snippet to publish across customer sites..." class="w-full bg-black/60 p-3 rounded-lg text-xs font-mono text-white gold-border border outline-none"></textarea>
+                        <button onclick="saveStudioEditor()" class="w-full py-2.5 rounded-xl font-bold bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-700 text-black text-xs shadow-lg">
+                            Publish Script Live
+                        </button>
+                    </div>
+
+                    <div class="pt-2 border-t border-gray-800 flex justify-between text-xs text-gray-400">
+                        <a href="/sdk.js" target="_blank" class="text-amber-400 font-bold hover:underline"><i class="fa-solid fa-book mr-1"></i> View Client SDK</a>
+                        <button onclick="deleteAccount()" class="text-red-400 hover:underline">Delete Account</button>
+                    </div>
+                </div>
+            `;
         }
 
-        function handleLogin(e) {
-            e.preventDefault();
-            const password = document.getElementById('loginPassword').value.trim();
-            let savedUser = JSON.parse(localStorage.getItem('peedev_user') || 'null');
+        function renderPaymentModal(user) {
+            document.getElementById('app').innerHTML = `
+                <div class="glass-card rounded-2xl p-8 shadow-2xl text-center space-y-4">
+                    <div class="inline-block p-3 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 mb-2">
+                        <i class="fa-solid fa-lock text-2xl"></i>
+                    </div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold">
+                        Lifetime Access Required
+                    </div>
+                    <h2 class="text-2xl font-bold gold-gradient">Unlock Pee dev Engine</h2>
+                    <p class="text-xs text-gray-400">Complete your platform ownership via secure payment or bypass verification to activate your development studio.</p>
+                    
+                    <div class="text-3xl font-black text-blue-400 py-2">$50.00 USD</div>
 
-            if (savedUser && savedUser.password === password) {
-                currentProject = savedUser.project || 'percy';
-                if (!savedUser.apiKey) {
-                    savedUser.apiKey = generateApiKeyString();
-                    localStorage.setItem('peedev_user', JSON.stringify(savedUser));
-                }
-                document.getElementById('headerProjLabel').innerText = savedUser.username || savedUser.name;
-                document.getElementById('quickProjInput').value = currentProject;
-                loadUserData();
-                updateScripts();
-                switchTab('getApi', document.querySelectorAll('.nav-item')[0]);
+                    <div id="paymentError" class="text-xs text-red-400 hidden"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Something went wrong. Contact the merchant for help.</div>
+
+                    <div class="space-y-3 pt-2">
+                        <label class="block text-xs uppercase font-bold text-gray-400">Direct Ownership Bypass Code</label>
+                        <input type="text" id="bypassCode" placeholder="Enter security passphrase" class="w-full px-4 py-3 rounded-xl bg-black/50 text-white gold-border border outline-none text-sm text-center">
+                        <button onclick="verifyBypassCode()" class="w-full py-3 rounded-xl font-bold bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-700 text-black shadow-lg text-sm">
+                            Verify Authorization Code
+                        </button>
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-800">
+                        <button onclick="logout()" class="text-xs text-gray-500 hover:text-gray-300">Sign Out / Cancel</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function verifyBypassCode() {
+            const code = document.getElementById('bypassCode').value;
+            if (!code) {
+                document.getElementById('paymentError').classList.remove('hidden');
+                return;
+            }
+            const res = await fetch('/api/auth/pay', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({code})
+            });
+            const data = await res.json();
+            if (data.success) {
+                renderDashboard(data.user);
             } else {
-                alert('Invalid 5-digit password. Please check your credentials or create an account.');
+                document.getElementById('paymentError').classList.remove('hidden');
             }
         }
 
-        function handleProfileUpdate(e) {
-            e.preventDefault();
-            const newName = document.getElementById('editName').value.trim();
-            let savedUser = JSON.parse(localStorage.getItem('peedev_user') || '{}');
-            
-            savedUser.name = newName;
-            if (tempAvatarBase64) {
-                savedUser.avatar = tempAvatarBase64;
-            }
-            localStorage.setItem('peedev_user', JSON.stringify(savedUser));
-            loadUserData();
-            alert('Profile updated successfully!');
-            switchTab('getApi', document.querySelectorAll('.nav-item')[0]);
+        async function switchProject() {
+            const project = document.getElementById('projectSelect').value;
+            const res = await fetch('/api/auth/project', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({project})
+            });
+            const data = await res.json();
+            if (data.success) renderDashboard(data.user);
         }
 
-        function handleSignOut() {
-            localStorage.removeItem('peedev_user');
-            loadUserData();
-            showWelcomeHome();
-            switchTab('welcome', null);
-        }
-
-        function handleDeleteAccount() {
-            if (confirm('Are you sure you want to delete your Pee dev account? This action cannot be undone.')) {
-                localStorage.removeItem('peedev_user');
-                loadUserData();
-                tempAvatarBase64 = '';
-                document.getElementById('signupImgPreview').style.display = 'none';
-                document.getElementById('signupCameraIcon').style.display = 'block';
-                document.getElementById('signupName').value = '';
-                document.getElementById('signupPassword').value = '';
-                
-                showWelcomeHome();
-                switchTab('welcome', null);
-                alert('Your account has been successfully deleted.');
+        async function createProject() {
+            const project = document.getElementById('newProjectName').value;
+            if (!project) return alert('Enter project name');
+            const res = await fetch('/api/auth/project', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({project})
+            });
+            const data = await res.json();
+            if (data.success) {
+                renderDashboard(data.user);
+            } else {
+                alert(data.error);
             }
         }
 
-        function switchTab(tabName, element) {
-            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-
-            if (tabName === 'welcome') document.getElementById('tabWelcome').style.display = 'flex';
-            if (tabName === 'getApi') document.getElementById('tabGetApi').style.display = 'flex';
-            if (tabName === 'viewApi') document.getElementById('tabViewApi').style.display = 'flex';
-            if (tabName === 'tester') document.getElementById('tabTester').style.display = 'flex';
-
-            if (element) element.classList.add('active');
-            document.getElementById('dropdownMenu').classList.remove('active');
-            document.getElementById('profileDropdown').classList.remove('active');
+        async function regenerateKey() {
+            if (!confirm('Regenerate API Key?')) return;
+            const res = await fetch('/api/auth/regenerate-key', {method: 'POST'});
+            const data = await res.json();
+            if (data.success) renderDashboard(data.user);
         }
 
-        function switchToViewApi() {
-            applySimpleProject();
-            switchTab('viewApi', null);
-        }
-
-        function applySimpleProject() {
-            const val = document.getElementById('quickProjInput').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
-            if (val) {
-                currentProject = val;
-                let savedUser = JSON.parse(localStorage.getItem('peedev_user') || 'null');
-                if (savedUser) {
-                    savedUser.project = currentProject;
-                    localStorage.setItem('peedev_user', JSON.stringify(savedUser));
-                }
-                updateScripts();
+        async function saveStudioEditor() {
+            const codeContent = document.getElementById('editorContent').value;
+            if (!codeContent) return alert('Editor content cannot be empty.');
+            const res = await fetch('/api/studio/editor/save', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({codeContent})
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert('Script successfully published to all customer sites!');
+                document.getElementById('editorContent').value = '';
+            } else {
+                alert(data.error || 'Failed to publish');
             }
         }
 
-        function updateScripts() {
-            const savedUser = JSON.parse(localStorage.getItem('peedev_user') || 'null');
-            const apiKey = savedUser ? savedUser.apiKey : 'pee_live_demo_key';
-            const endpointUrl = window.location.origin + '/api/v1/' + currentProject;
-            
-            document.getElementById('generatedApiKeyInput').value = apiKey;
-            document.getElementById('liveEndpointUrlInput').value = endpointUrl;
-
-            // Live Cross-Browser / Cross-Device Execution Wrappers
-            const getCode = `/* Live Real GET Request for Pee dev API */\nasync function getLiveData() {\n    const response = await fetch('${endpointUrl}', {\n        method: 'GET',\n        headers: { 'Authorization': 'Bearer ${apiKey}' }\n    });\n    const data = await response.json();\n    console.log('Live DB Records:', data);\n    return data;\n}\ngetLiveData();`;
-            
-            const postCode = `/* Live Real POST Request (Writes to Real Database) */\nasync function postLiveData(payload) {\n    const response = await fetch('${endpointUrl}', {\n        method: 'POST',\n        headers: {\n            'Content-Type': 'application/json',\n            'Authorization': 'Bearer ${apiKey}'\n        },\n        body: JSON.stringify(payload)\n    });\n    const result = await response.json();\n    console.log('Write Result:', result);\n    return result;\n}\npostLiveData({ "task": "Deploy App", "status": "active" });`;
-            
-            document.getElementById('getScriptBox').innerText = getCode;
-            document.getElementById('postScriptBox').innerText = postCode;
+        async function deleteAccount() {
+            if (!confirm('Delete account?')) return;
+            const res = await fetch('/api/auth/delete', {method: 'POST'});
+            const data = await res.json();
+            if (data.success) window.location.reload();
         }
 
-        async function executeLiveTest() {
-            const method = document.getElementById('testMethodSelect').value;
-            const payloadRaw = document.getElementById('testPayloadInput').value;
-            const savedUser = JSON.parse(localStorage.getItem('peedev_user') || 'null');
-            const apiKey = savedUser ? savedUser.apiKey : 'pee_live_demo_key';
-            const endpointUrl = window.location.origin + '/api/v1/' + currentProject;
-
-            document.getElementById('testOutputBox').innerText = `[Executing live ${method} request to ${endpointUrl}]...`;
-
-            try {
-                let options = {
-                    method: method,
-                    headers: {
-                        'Authorization': 'Bearer ' + apiKey,
-                        'Content-Type': 'application/json'
-                    }
-                };
-
-                if (method === 'POST') {
-                    // Validate JSON payload
-                    JSON.parse(payloadRaw);
-                    options.body = payloadRaw;
-                }
-
-                const response = await fetch(endpointUrl, options);
-                const resultJson = await response.json();
-
-                document.getElementById('testOutputBox').innerText = `[Live Response Received - Status ${response.status} OK]\n` + JSON.stringify(resultJson, null, 2);
-            } catch (err) {
-                document.getElementById('testOutputBox').innerText = `[Execution Error]: ${err.message}\nMake sure JSON payload format is valid.`;
-            }
+        async function logout() {
+            await fetch('/api/auth/logout', {method: 'POST'});
+            window.location.reload();
         }
 
-        function clearLiveDatabase() {
-            if (confirm('Are you sure you want to clear all records in this live database bucket?')) {
-                localStorage.removeItem('peedev_db_' + currentProject);
-                document.getElementById('testOutputBox').innerText = `[Live Database Reset]: All records cleared for namespace "${currentProject}".`;
-            }
-        }
-
-        function copySnippet(id) {
-            navigator.clipboard.writeText(document.getElementById(id).innerText);
-            alert("Copied live production script to clipboard!");
-        }
-
-        function copyApiKey() {
-            const input = document.getElementById('generatedApiKeyInput');
-            input.select();
-            navigator.clipboard.writeText(input.value);
-            alert("Live API Key copied to clipboard!");
-        }
+        checkSession();
     </script>
 </body>
 </html>
-

@@ -1,0 +1,91 @@
+{
+  "users": {
+    "Pil": {
+      "name": "Pil",
+      "username": "pil",
+      "country": "U ",
+      "password": "12345",
+      "paid": true,
+      "avatar": "",
+      "project": "percy",
+      "projects": [
+        "percy"
+      ],
+      "apiKey": "pee_live_wwedwxbgl7dk7dtgs4gr3k"
+    },
+    "Ol": {
+      "name": "Ol",
+      "username": "ol",
+      "country": "Armenia",
+      "password": "12345",
+      "paid": false,
+      "avatar": "https://ui-avatars.com/api/?name=Ol&background=3b82f6&color=fff&size=128&bold=true",
+      "project": "ol_project",
+      "projects": [
+        "ol_project"
+      ],
+      "projectSaved": false,
+      "apiKey": "pee_live_pahns7tk3bg8lz2d1bren3"
+    },
+    "Kio": {
+      "name": "Kio",
+      "username": "kio",
+      "country": "Angola",
+      "password": "99999",
+      "paid": false,
+      "avatar": "https://ui-avatars.com/api/?name=Kio&background=3b82f6&color=fff&size=128&bold=true",
+      "project": "kio_project",
+      "projects": [
+        "kio_project"
+      ],
+      "projectSaved": false,
+      "apiKey": "pee_live_scxwhmjti4ecz9iwddbam"
+    },
+    "Pretty": {
+      "name": "Pretty",
+      "username": "pretty",
+      "country": "Armenia",
+      "password": "77777",
+      "paid": true,
+      "avatar": "https://ui-avatars.com/api/?name=Pretty&background=3b82f6&color=fff&size=128&bold=true",
+      "project": "pee",
+      "projects": [
+        "pee"
+      ],
+      "projectSaved": true,
+      "apiKey": "pee_live_8scx95noo3cnuu1r4hete"
+    }
+  },
+  "sessions": {
+    "0hr7nmunlfk1785973833290": {
+      "name": "Pil",
+      "username": "pil",
+      "country": "U ",
+      "password": "12345",
+      "paid": true,
+      "avatar": "",
+      "project": "percy",
+      "projects": [
+        "percy"
+      ],
+      "apiKey": "pee_live_wwedwxbgl7dk7dtgs4gr3k"
+    },
+    "pp0tr2ozm61786005145845": {
+      "name": "Pretty",
+      "username": "pretty",
+      "country": "Armenia",
+      "password": "77777",
+      "paid": true,
+      "avatar": "https://ui-avatars.com/api/?name=Pretty&background=3b82f6&color=fff&size=128&bold=true",
+      "project": "pee",
+      "projects": [
+        "pee"
+      ],
+      "projectSaved": true,
+      "apiKey": "pee_live_8scx95noo3cnuu1r4hete"
+    }
+  },
+  "dataStores": {
+    "percy": []
+  }
+}
